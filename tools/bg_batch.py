@@ -71,6 +71,19 @@ def work_path(entry: dict) -> pathlib.Path:
     return WORK / entry["work_file"]
 
 
+def unchanged_is_allowed(key: str, source_value: str) -> bool:
+    """True when a value may legitimately stay identical to the English source.
+
+    That covers deliberately kept proper names, punctuation-only strings, and
+    strings whose only content is markup such as `[Ari]!`.
+    """
+    if key in INTENTIONAL_UNCHANGED_KEYS:
+        return True
+    if PUNCTUATION_ONLY.match(source_value):
+        return True
+    return bool(PUNCTUATION_ONLY.match(qa.TECHNICAL_TEXT_RE.sub("", source_value)))
+
+
 def applied_keys(entry: dict) -> set[str]:
     """Keys of this batch that are already handled in its work file.
 
@@ -89,7 +102,7 @@ def applied_keys(entry: dict) -> set[str]:
             continue
         if value != source[key]:
             handled.add(key)
-        elif key in INTENTIONAL_UNCHANGED_KEYS or PUNCTUATION_ONLY.match(source[key]):
+        elif unchanged_is_allowed(key, source[key]):
             handled.add(key)
     return handled
 
@@ -310,9 +323,7 @@ def validate_values(entry: dict, source: dict[str, str],
         if not value.strip() and key not in qa.INTENTIONAL_EMPTY_KEYS:
             problems.append(f"{key}: empty value")
             continue
-        if (value == source[key] and key not in INTENTIONAL_UNCHANGED_KEYS
-                and not PUNCTUATION_ONLY.match(source[key])
-                and not PUNCTUATION_ONLY.match(qa.TECHNICAL_TEXT_RE.sub("", source[key]))):
+        if (value == source[key] and not unchanged_is_allowed(key, source[key])):
             problems.append(f"{key}: unchanged from English source")
             continue
         if not qa.tokens_compatible(qa.tokens(source[key]), qa.tokens(value)):
