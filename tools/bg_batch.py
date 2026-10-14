@@ -338,8 +338,12 @@ def cmd_export(args: argparse.Namespace) -> int:
                   "gendered word about the player follows the player, not the writer.", ""]
         for key, npc in senders:
             lines.append(f"- `{key}` -> **{npc}**")
-    batch_npcs = list(dict.fromkeys(
-        list(entry.get("npcs", [])) + npc_names_in_text(entry["keys_list"], source)))
+    # Prefer the characters the plan filed the batch under. Only fall back to the
+    # names mentioned in the lines when the plan found none, which is the case
+    # for scene batches such as the group conversations and the inn evenings;
+    # otherwise a single-character bank balloons with every neighbour it names.
+    planned_npcs = list(entry.get("npcs", []))
+    batch_npcs = planned_npcs or npc_names_in_text(entry["keys_list"], source, limit=6)
     voices, covered_voices, missing_voices = voice_section(batch_npcs, limit_chars=9000)
     if voices:
         lines += ["", "## Character voice notes", "", voices]
