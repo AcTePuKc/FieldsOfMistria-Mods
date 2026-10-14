@@ -84,6 +84,30 @@ choices are genuinely required for natural Bulgarian.
 | Caldarus | Yes | Partial / translation in progress; QA complete for current work | QA complete for the 436 currently translated keys in `bul_caldarus_statue_general_early.meta.toml`, `bul_story_caldarus_essence_follow_up.meta.toml`, and `bul_story_mines_caldarus_recovery.meta.toml`. No stale extras remain; 2554 current Caldarus keys are still untranslated and require a later translation pass. |
 | Items, quests, UI, tutorials | Yes | Partial / historical QA | Check terminology drift and source coverage. |
 
+## How the remaining waves are staffed
+
+The pilot ran one translator and one reviewer per batch. That produced roughly
+**395 corrections across nine reviewed batches**, or about **4.4 corrections per
+100 translated lines**, which is what per-batch review buys. It also doubled the
+agent count, so from wave D onward the owner chose a cheaper shape:
+
+- **One translator may carry two batches**, doing them one after another and
+  writing one `output.jsonl` per batch. The rules, glossary, and voice notes are
+  the fixed part of every bundle, so paying that context once instead of twice
+  is the cheapest saving available.
+- **One reviewer covers a group of three batches** instead of one batch. That
+  cuts review volume to about a third while keeping a human-level semantic pass
+  over every line, which the mechanical gate cannot do.
+- **A final QA pass per wave** closes the wave, on top of the automated gate.
+- The gate itself stays free: `python tools/bg_batch.py gate` runs
+  `build_bg_overlay`, `qa_bg_translation`, the font coverage check, the name
+  check, and the request-writer gender check locally.
+
+Because the plan orders waves by how much of them a player sees, stopping at any
+wave boundary leaves a coherent game: waves A through D cover character
+creation, menus, catalogs, quests, mail, the request board, and ambient speech,
+and only then do the per-character banks and cutscenes follow.
+
 ## The `си` plus participle check and its false positives
 
 `participle_gender_candidates` finds lines where `си` plus a past participle, or
