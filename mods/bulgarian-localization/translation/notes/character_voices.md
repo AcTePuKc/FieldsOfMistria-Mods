@@ -558,7 +558,7 @@ These notes are translation guidance, not canonical lore. Prefer the source dial
 - Bulgarian: feminine agreement. Friendly informal `ти` with everyone, and a tone closer to a
   modern salon than to a village shop — she should be the most up-to-date speaker in town.
 
-## Wheedle / Уидъл
+## Wheedle / Уийдъл
 
 - **Male.** The travelling huckster: an oleaginous salesman with a booth at the Saturday
   Market, selling Snake Oil, `Bee Oil`, dubious $Fast Food$ and miracle claims.

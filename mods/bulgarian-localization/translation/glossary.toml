@@ -353,6 +353,7 @@ status = "working"
 "Perpetual Soup" = { bulgarian = "вечен казан за супа", status = "approved for current work", notes = "The communal soup pot at the Sleeping Dragon Inn." }
 "Dragonsworn" = { bulgarian = "Драконовият заклетник", status = "approved for current work", notes = "A singular title held by one person, not the name of an order. The shipped Russian (драконоверного) and French (du paladin du dragon) both read it as singular, so бронята на Драконовия заклетник and Поляната на Драконовия заклетник. The one exception is the tablet line that names the player as the Dragonsworn; there the title agrees with the player's chosen pronoun, so it may be feminine or plural." }
 "Swiftwind" = { bulgarian = "Суифтуинд", status = "approved for current work", notes = "Merri's carthorse. Transliterated rather than translated, following Дози and Хенриета. English sw- becomes су- in Bulgarian, so Суифтуинд, not Свифтуинд." }
+"Starbinding" = { bulgarian = "сплетението със звездите", status = "approved for current work", notes = "The shooting-star tradition. The shipped Russian calls it сплетение звёздами and the French and Spanish call it a celestial bond, so the stem is сплетение rather than свързване. Inside a marker keep it lowercase mid-sentence, as the source does: `$сплетението със звездите$`. The named ceremony, `$Starbinding Ceremony$`, is `Церемонията „Сплетение със звездите“`." }
 
 [names]
 "Adeline" = { bulgarian = "Аделайн", status = "approved for current work" }
