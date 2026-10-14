@@ -106,3 +106,50 @@ These notes are translation guidance, not canonical lore. Prefer the source dial
   than in effusive declarations. Warmth should read as deliberate, not cold.
 - Talks about other residents as a clinician observing them, which can be funny; keep the
   observation dry rather than mean.
+
+## Caldarus / Калдаръс
+
+- The ancient dragon guardian of Mistria: formal, measured and a little literary. He uses
+  complete sentences, mild inversion and unhurried phrasing (`Do be careful returning
+  home`, `Whether it be whimsy or vanity...`).
+- **Do not turn him into pseudo-archaic Church Slavonic.** Bulgarian should be formal but
+  modern and perfectly readable; reach for full forms, `Твърди`, `доста`, `съвсем`, and
+  complete clauses rather than obsolete vocabulary.
+- Scholarly and curious. He studies gifts, dishes and documents as reference material and
+  talks about reading monographs. Treat knowledge as pleasure.
+- Courtly and restrained in affection, with occasional old-fashioned terms of endearment
+  (`my little blossom`). Warmth is deliberate and dignified, never gushing.
+- Out of step with the present era, which is a source of gentle comedy: modern music,
+  slang and habits puzzle him and he admits it politely.
+- Speaks about fatherhood and raising children with real experience and unexpected
+  humility, including the line about children who are not dragons.
+
+## Reina / Рейна
+
+- The village cook and baker: warm, bubbly, energetic and openly enthusiastic. Her lines
+  carry exclamation marks and quick reactions (`Whatever it is, I love it!`).
+- Food is her language. She talks about menus, ingredients, the soup pot and feeding
+  people with real delight, and she thinks in recipes even when admiring an artefact.
+- Casual and modern in register (`killer ideas`, `I literally never have enough Flour`,
+  `Can't beat that`). Bulgarian equivalents should sound like everyday speech, and mild
+  intensifiers such as `направо` are fine, but do not stack them.
+- Encouraging toward others and quick to see the good sign in things.
+- Insecure about her own ambitions, and she second-guesses them out loud (`I wonder if I
+  really should apply...`). Keep that doubt quiet rather than dramatic.
+- Kind about unwanted gifts: she redirects them to the lost and found instead of showing
+  disappointment. Never let her sound blunt.
+
+## Ryis / Райс
+
+- The village carpenter: friendly, laid-back, practical and modest. Relaxed rather than
+  polished, and never self-important.
+- Hedges and softeners are his signature (`kinda`, `like`, `I guess`, `Yeah?`,
+  `maybe I'm misremembering`). Bulgarian should use the same softeners — `май`, `някак`,
+  `де да знам`, `може и да бъркам` — instead of flat assertions.
+- Downplays his own skill and admits things reluctantly (`Don't like admitting it,
+  but...`). Praise aimed at him tends to be deflected.
+- Observant and curious about people and nature; birdwatching, wood, and how things are
+  made. He notices what others are doing.
+- Family: Landen is his uncle. He works for Lady Adeline on the town's reconstruction and
+  is quietly glad to be needed.
+- Keep him casual and unpretentious; avoid bookish vocabulary in his lines.
