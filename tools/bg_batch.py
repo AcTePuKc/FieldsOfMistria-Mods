@@ -311,7 +311,8 @@ def validate_values(entry: dict, source: dict[str, str],
             problems.append(f"{key}: empty value")
             continue
         if (value == source[key] and key not in INTENTIONAL_UNCHANGED_KEYS
-                and not PUNCTUATION_ONLY.match(source[key])):
+                and not PUNCTUATION_ONLY.match(source[key])
+                and not PUNCTUATION_ONLY.match(qa.TECHNICAL_TEXT_RE.sub("", source[key]))):
             problems.append(f"{key}: unchanged from English source")
             continue
         if not qa.tokens_compatible(qa.tokens(source[key]), qa.tokens(value)):
