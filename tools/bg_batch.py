@@ -125,17 +125,38 @@ def voice_section(npcs: list[str], limit_chars: int = 4000) -> str:
     return "\n".join(wanted)[:limit_chars]
 
 
-def existing_examples(source: dict[str, str], keys: list[str], limit: int = 60) -> list[tuple[str, str, str]]:
-    """Already-translated lines that share a key prefix with this batch."""
-    prefixes = {"/".join(k.split("/")[:3]) for k in keys}
-    rows: list[tuple[str, str, str]] = []
+def existing_examples(source: dict[str, str], keys: list[str],
+                      near_limit: int = 60, wide_limit: int = 60) -> tuple[list, list]:
+    """Already-translated lines near this batch.
+
+    Returns (same-area, wider-area) rows. The same-area pool shares the first
+    three key segments, so it carries the terminology of the exact set being
+    translated. The wider pool shares only the first two segments, which is what
+    carries cross-set terminology when the batch covers a whole catalog family
+    whose individual sets have not been translated yet.
+    """
+    near_prefixes = {"/".join(k.split("/")[:3]) for k in keys}
+    wide_prefixes = {"/".join(k.split("/")[:2]) for k in keys}
+    near: list[tuple[str, str, str]] = []
+    wide: list[tuple[str, str, str]] = []
     for path in sorted(WORK.glob("*.toml")):
         values = tomllib.loads(path.read_text(encoding="utf-8-sig")).get("asset_properties", {})
         for key, value in values.items():
-            if key in source and value != source[key] and "/".join(key.split("/")[:3]) in prefixes:
-                rows.append((key, source[key], value))
-    rows.sort()
-    return rows[:limit]
+            if key not in source or value == source[key]:
+                continue
+            prefix3 = "/".join(key.split("/")[:3])
+            prefix2 = "/".join(key.split("/")[:2])
+            row = (key, source[key], value)
+            if prefix3 in near_prefixes:
+                near.append(row)
+            elif prefix2 in wide_prefixes:
+                wide.append(row)
+    near.sort()
+    wide.sort()
+    near = near[:near_limit]
+    taken = {row[0] for row in near}
+    wide = [row for row in wide if row[0] not in taken][:wide_limit]
+    return near, wide
 
 
 def cmd_export(args: argparse.Namespace) -> int:
@@ -186,10 +207,15 @@ def cmd_export(args: argparse.Namespace) -> int:
     voices = voice_section(entry.get("npcs", []))
     if voices:
         lines += ["", "## Character voice notes", "", voices]
-    examples = existing_examples(source, entry["keys_list"])
-    if examples:
+    near, wide = existing_examples(source, entry["keys_list"])
+    if near:
         lines += ["", "## Already translated lines from the same area", ""]
-        lines += [f"- `{k}`\n  - EN: {en}\n  - BG: {bg}" for k, en, bg in examples]
+        lines += [f"- `{k}`\n  - EN: {en}\n  - BG: {bg}" for k, en, bg in near]
+    if wide:
+        lines += ["", "## Already translated lines from the wider catalog", "",
+                  "Same top-level area, different set. Follow the established furniture,",
+                  "colour, and material wording unless this batch's own source says otherwise.", ""]
+        lines += [f"- `{k}`\n  - EN: {en}\n  - BG: {bg}" for k, en, bg in wide]
     lines += ["", "## Full localization rules", "",
               RULES.read_text(encoding="utf-8") if RULES.exists() else "(rules file missing)"]
     (out / "context.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
@@ -227,6 +253,9 @@ def read_agent_output(path: pathlib.Path) -> dict[str, str]:
     except json.JSONDecodeError:
         whole = None
     if isinstance(whole, dict):
+        # A file holding exactly one {"key": ..., "value": ...} row.
+        if set(whole) == {"key", "value"} and all(isinstance(v, str) for v in whole.values()):
+            return {whole["key"]: whole["value"]}
         result: dict[str, str] = {}
         for key, value in whole.items():
             if isinstance(value, dict) and "key" in value and "value" in value:
