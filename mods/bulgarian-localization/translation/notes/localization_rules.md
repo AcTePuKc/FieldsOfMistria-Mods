@@ -249,6 +249,10 @@ The `translation` and `src_cache` values in `l10n.meta.toml` must exactly match 
   Cyrillic counterpart, because `Ѵ` is archaic and would look wrong.
 - Use the multiplication sign `×` (U+00D7) for damage and rate multipliers,
   together with a Bulgarian decimal comma: `1.25x damage` becomes `1,25×`.
+- Keep the established `NxN` form for grid and area sizes, written with a plain
+  Latin `x` and no spaces: `3x3`, `3x6`, `6x6`, `1x3`. This is the convention in
+  the shipped tool, spell, and perk descriptions, and the QA allowlist accepts
+  it. Do not convert those to `×`, because it is a size, not a product.
 
 ## Bulgarian font glyphs
 

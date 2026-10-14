@@ -68,7 +68,7 @@ status = "working"
 "anvil" = { bulgarian = "наковалня", status = "provisional", notes = "Use the established Bulgarian game term." }
 "Pets" = { bulgarian = "Домашни любимци", status = "provisional", notes = "Tutorial and UI category label." }
 "cosmetic" = { bulgarian = "аксесоар", status = "approved for current work", notes = "The source uses this separately from pet skin; applies to player-worn accessories." }
-"pet skin" = { bulgarian = "външен вид на любимец", status = "provisional", notes = "Keep distinct from cosmetic accessories; verify the final item/menu label." }
+"pet skin" = { bulgarian = "облик за любимец", status = "approved for current work", notes = "Item-name prefix for unlockable pet skins: `Облик за любимец: Мимик`. Chosen over външен вид на любимец because the shipped French, Russian, and Spanish translations all use a short skin noun (apparence / облик / aspecto). Keep distinct from cosmetic accessories." }
 "animal cosmetic" = { bulgarian = "аксесоар за животно", status = "approved for current work", notes = "Use animal context; keep distinct from pet skin." }
 "bow (pet accessory)" = { bulgarian = "панделка", status = "approved for current work", notes = "Pet accessory; do not translate as лък." }
 "Flower Crown" = { bulgarian = "венец от цветя", status = "provisional", notes = "Pet accessory name." }
@@ -332,7 +332,7 @@ status = "working"
 "Clod" = { bulgarian = "буца", status = "provisional", notes = "Mine-monster family: каменна/рудна/сребърна буца as context requires." }
 "Essence Bat" = { bulgarian = "прилеп на есенцията", status = "approved for current work", notes = "Named mine monster; use this form in drops, pet skins, and related furniture. Plural: прилепи на есенцията." }
 "Flame Spirit" = { bulgarian = "огнен дух", status = "provisional", notes = "Mine monster and pet-skin name." }
-"Flying Tome" = { bulgarian = "летящ том", status = "provisional", notes = "Mine monster and pet-skin name." }
+"Flying Tome" = { bulgarian = "летящ фолиант", status = "approved for current work", notes = "Mine monster and pet-skin name. Use фолиант rather than том: the creature is a large ancient book, and фолиант is the precise Bulgarian word. Keep the phrase together in item names and quest titles." }
 "Gryphon Statue" = { bulgarian = "статуя на грифон", status = "provisional", notes = "Mine monster and historical-furniture subject." }
 "Lava Cat" = { bulgarian = "лавова котка", status = "provisional", notes = "Mine monster and pet-skin name." }
 "Mimic" = { bulgarian = "мимик", status = "provisional", notes = "Treasure-chest monster; masculine grammatical gender." }
