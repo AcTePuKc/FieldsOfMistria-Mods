@@ -72,12 +72,26 @@ def work_path(entry: dict) -> pathlib.Path:
 
 
 def applied_keys(entry: dict) -> set[str]:
+    """Keys of this batch that are already handled in its work file.
+
+    A key counts as handled when it is present and either differs from the
+    English source or is one of the deliberately unchanged values, so brand
+    names and placeholder strings do not make a finished batch look partial.
+    """
     path = work_path(entry)
     if not path.exists():
         return set()
     values = tomllib.loads(path.read_text(encoding="utf-8-sig")).get("asset_properties", {})
     source = load_source()
-    return {k for k, v in values.items() if k in source and v != source[k]}
+    handled: set[str] = set()
+    for key, value in values.items():
+        if key not in source:
+            continue
+        if value != source[key]:
+            handled.add(key)
+        elif key in INTENTIONAL_UNCHANGED_KEYS or PUNCTUATION_ONLY.match(source[key]):
+            handled.add(key)
+    return handled
 
 
 def cmd_list(args: argparse.Namespace) -> int:
