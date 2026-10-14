@@ -44,6 +44,14 @@ GENDER_BRANCH_RE = re.compile(
 )
 GENDER_TAG_RE = re.compile(r"</?(?:he|she|they)>")
 PLAYER_ADDRESS_RE = re.compile(r"\b(?:you|your|yours|yourself)\b", re.IGNORECASE)
+# `си` plus a past participle silently fixes the player's gender, because the
+# participle does not change with the they/them selection. A short dative or
+# accusative pronoun may sit between the auxiliary and the participle
+# (`си ѝ занесла`). Catching this is a recall-oriented signal: a line whose
+# subject is another character is fine, so the result is a review candidate,
+# not a failure.
+PARTICIPLE_GENDER_RE = re.compile(
+    r"\bси\s+(?:(?:ми|ти|му|ѝ|го|я|ги|ни|ви|им|си)\s+)?[а-яА-Я]+(?:л|ла|ло)\b")
 
 # These are review candidates, not automatic errors. They capture known
 # high-risk literal translations and terminology drift without pretending that
@@ -175,6 +183,32 @@ def gender_review_candidates(
     return warnings
 
 
+def participle_gender_candidates(
+    source: dict[str, str], translation: dict[str, str]
+) -> list[dict[str, object]]:
+    """Find dialogue that fixes the player's gender through `си` + participle."""
+    warnings: list[dict[str, object]] = []
+    for key, value in translation.items():
+        if key not in source or "/prompts/" in key:
+            continue
+        if source[key] == value or not PLAYER_ADDRESS_RE.search(source[key]):
+            continue
+        if GENDER_TAG_RE.search(value):
+            continue
+        if not key.startswith(("Conversations/", "Cutscenes/")):
+            continue
+        if PARTICIPLE_GENDER_RE.search(value):
+            warnings.append({
+                "key": key,
+                "kind": "participle_fixes_player_gender",
+                "reason": "`си` plus a past participle does not change with the they/them "
+                          "selection. Neutralise the clause or branch it, unless the subject "
+                          "is another character.",
+                "value": value,
+            })
+    return warnings
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -215,6 +249,7 @@ def main() -> int:
     semantic = semantic_candidates(translated)
     style = style_candidates(translated)
     gender_review = gender_review_candidates(source, translated)
+    participle_review = participle_gender_candidates(source, translated)
     long_lines = [
         {"key": key, "max_length": max(map(len, value.splitlines() or [value]))}
         for key, value in translated.items()
@@ -233,12 +268,13 @@ def main() -> int:
         "semantic_review_candidates": semantic,
         "style_review_candidates": style,
         "gender_review_candidates": gender_review,
+        "participle_gender_candidates": participle_review,
         "line_length_warnings": long_lines,
         "status": "fail" if extra or mismatches or latin else "pass",
     }
     console_report = dict(report)
     if not args.verbose:
-        for name in ("missing_keys", "extra_keys", "empty_translations", "unchanged_from_source", "placeholder_mismatches", "latin_letter_warnings", "semantic_review_candidates", "style_review_candidates", "gender_review_candidates", "line_length_warnings"):
+        for name in ("missing_keys", "extra_keys", "empty_translations", "unchanged_from_source", "placeholder_mismatches", "latin_letter_warnings", "semantic_review_candidates", "style_review_candidates", "gender_review_candidates", "participle_gender_candidates", "line_length_warnings"):
             console_report[name] = {
                 "count": len(report[name]),
                 "sample": report[name][:10],

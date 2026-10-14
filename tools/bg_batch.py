@@ -459,7 +459,8 @@ def cmd_gate(args: argparse.Namespace) -> int:
     print("QA status:", data["status"])
     for name in ("missing_keys", "extra_keys", "empty_translations", "placeholder_mismatches",
                  "latin_letter_warnings", "semantic_review_candidates", "style_review_candidates",
-                 "gender_review_candidates", "line_length_warnings"):
+                 "gender_review_candidates", "participle_gender_candidates",
+                 "line_length_warnings"):
         print(f"  {name:<32}{len(data[name]):>6}")
     print(f"  {'translated_entries_checked':<32}{data['translated_entries_checked']:>6}")
     print(f"  {'unchanged_from_source':<32}{len(data['unchanged_from_source']):>6}")
