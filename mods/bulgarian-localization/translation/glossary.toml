@@ -351,6 +351,8 @@ status = "working"
 "Artifact Replicator" = { bulgarian = "репликатор за артефакти", status = "approved for current work", notes = "Machine that produces replica furniture from a completed artifact." }
 "Crown Request" = { bulgarian = "поръчка от Короната", status = "approved for current work", notes = "Capital request board quest. Keep Короната capitalized; request titles read Поръчка от Короната: <категория>." }
 "Perpetual Soup" = { bulgarian = "вечен казан за супа", status = "approved for current work", notes = "The communal soup pot at the Sleeping Dragon Inn." }
+"Dragonsworn" = { bulgarian = "Драконовият заклетник", status = "approved for current work", notes = "A singular title held by one person, not the name of an order. The shipped Russian (драконоверного) and French (du paladin du dragon) both read it as singular, so бронята на Драконовия заклетник and Поляната на Драконовия заклетник. The one exception is the tablet line that names the player as the Dragonsworn; there the title agrees with the player's chosen pronoun, so it may be feminine or plural." }
+"Swiftwind" = { bulgarian = "Суифтуинд", status = "approved for current work", notes = "Merri's carthorse. Transliterated rather than translated, following Дози and Хенриета. English sw- becomes су- in Bulgarian, so Суифтуинд, not Свифтуинд." }
 
 [names]
 "Adeline" = { bulgarian = "Аделайн", status = "approved for current work" }
