@@ -47,6 +47,22 @@ compatible. A separate review agent then checks meaning, voice, terminology and
 Batches never share keys, so several agents can translate in parallel as long as
 each one writes only its own `work/` file.
 
+## Release package rebuild
+
+`translation/work/*.toml` is the source of truth; the shipped tables under
+`package/localization/` are generated from it. After a batch group passes QA,
+regenerate them instead of copying by hand:
+
+```powershell
+python tools/rebuild_bg_package.py --check   # report the difference only
+python tools/rebuild_bg_package.py           # write l10n, source cache, translations
+python tools/bg_batch.py gate                # full QA over the merged work files
+python tools/aim_check.py                    # installer lint, compile check, seams
+```
+
+The full order for a release is: rebuild the package, run the QA gate, run the
+AIM check, then package with `tools/package_bulgarian_localization.py`.
+
 ## Installer verification
 
 `tools/aim_check.py` runs the AIM installer's own checks against the package
