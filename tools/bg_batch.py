@@ -144,13 +144,25 @@ def glossary_subset(source: dict[str, str], keys: list[str], limit: int = 400) -
     return matched[:limit]
 
 
-def voice_section(npcs: list[str], limit_chars: int = 4000) -> str:
+def voice_section(npcs: list[str], limit_chars: int = 4000) -> tuple[str, list[str], list[str]]:
+    """Return (notes text, NPCs with notes, NPCs without notes)."""
+    if not npcs:
+        return "", [], []
     if not VOICES.exists():
-        return ""
+        return "", [], list(npcs)
     text = VOICES.read_text(encoding="utf-8")
     blocks = re.split(r"\n(?=## )", text)
-    wanted = [b for b in blocks if any(npc.lower() in b.split("\n")[0].lower() for npc in npcs)]
-    return "\n".join(wanted)[:limit_chars]
+    covered: list[str] = []
+    missing: list[str] = []
+    wanted: list[str] = []
+    for npc in npcs:
+        match = [b for b in blocks if npc.lower() in b.split("\n")[0].lower()]
+        if match:
+            covered.append(npc)
+            wanted.extend(match)
+        else:
+            missing.append(npc)
+    return "\n".join(wanted)[:limit_chars], covered, missing
 
 
 def existing_examples(source: dict[str, str], keys: list[str],
@@ -272,9 +284,19 @@ def cmd_export(args: argparse.Namespace) -> int:
         lines.append(f"- **{t['term']}** -> {t.get('bulgarian','?')}  ({t.get('status','')})")
     if not terms:
         lines.append("- (no glossary term matched; use existing work files for terminology)")
-    voices = voice_section(entry.get("npcs", []))
+    voices, covered_voices, missing_voices = voice_section(entry.get("npcs", []))
     if voices:
         lines += ["", "## Character voice notes", "", voices]
+    if missing_voices:
+        lines += ["", "## Character voice notes are not written yet", "",
+                  "No voice note exists for: **" + ", ".join(missing_voices) + "**.",
+                  "",
+                  "Derive the register from this batch's own lines, the character's already",
+                  "translated lines elsewhere in `translation/work/`, and the official",
+                  "French, Russian, and Spanish translations of the same keys. Keep each",
+                  "character distinct from the others: an older resident, a younger one, and",
+                  "a formal one must not all sound the same. If a character has a verbal habit",
+                  "or a nickname in the English, carry it over rather than flattening it.", ""]
     near, wide = existing_examples(source, entry["keys_list"])
     names = referenced_names(entry["keys_list"], source)
     if names:
