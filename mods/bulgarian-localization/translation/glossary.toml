@@ -15,6 +15,8 @@ status = "working"
 "General Store" = { bulgarian = "Смесен магазин", status = "approved for current work", notes = "Natural Bulgarian term for the village shop carrying varied goods; confirmed against other localizations." }
 "Ladybird" = { bulgarian = "Калинката", status = "approved for current work", notes = "Proper name of the bakery run by Ryis's family. Keep distinct from the generic insect item Ladybug = Калинка." }
 "Town Leader" = { bulgarian = "кмет", status = "approved for current work", notes = "Adeline's role in Mistria; use Кмет in the NPC job label and кмет in dialogue when grammar requires lowercase." }
+"NPC journal job labels" = { bulgarian = "мъжки род", status = "approved for current work", notes = "Use concise masculine-form occupational labels in the Residents journal, including for women characters; this is a UI label convention, not a rule for dialogue or gender-dependent sentences." }
+"Inn (generic)" = { bulgarian = "хан", status = "approved for current work", notes = "Use хан/хана for the generic location, job labels, date photos, and UI. The named location is Ханът на Спящия дракон." }
 "Balor's Wagon" = { bulgarian = "Вагонът на Балор", status = "approved for current work", notes = "Name of Balor's travelling shop wagon." }
 "crop" = { bulgarian = "култура", status = "provisional", notes = "Use реколта when the sentence means harvested produce." }
 "till the soil" = { bulgarian = "разореш почвата", status = "provisional", notes = "Natural imperative for the tutorial." }

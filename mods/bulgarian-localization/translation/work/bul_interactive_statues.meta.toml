@@ -3,7 +3,7 @@ id = "fom-bg-work-interactive-statues"
 asset_kind = "L10nTarget"
 
 [asset_properties]
-"Conversations/gameplay_triggered/chicken_statue_has_currency/init" = "Загадъчно изглеждаща статуя на кокошка. Да хвърлиш вътре малко блестящи мъниста?"
+"Conversations/gameplay_triggered/chicken_statue_has_currency/init" = "Загадъчно изглеждаща статуя на кокошка. Ще хвърлиш ли вътре малко блестящи мъниста?"
 "Conversations/gameplay_triggered/chicken_statue_has_currency/init/prompts/0" = "[statue_cost_low] Мъниста"
 "Conversations/gameplay_triggered/chicken_statue_has_currency/init/prompts/1" = "[statue_cost_high] Мъниста"
 "Conversations/gameplay_triggered/chicken_statue_has_currency/init/prompts/2" = "Не днес."
