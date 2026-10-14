@@ -21,6 +21,47 @@ workflow is:
 6. Generate `translations/bul.meta.toml` and the matching source cache only
    after QA passes.
 
+## Batch translation workflow
+
+`tools/plan_bg_batches.py` derives a plan of non-overlapping batches from the
+source catalog and the keys that are still untranslated in `work/`. The result
+is `docs/bg-translation-batch-plan.md` plus a machine-readable
+`docs/bg-translation-batch-plan.json`. `tools/bg_batch.py` drives it:
+
+```powershell
+python tools/bg_batch.py list                     # batch state
+python tools/bg_batch.py export bul_quests_01     # input bundle in .archive/batches/
+python tools/bg_batch.py apply bul_quests_01 --input .archive/batches/bul_quests_01/output.jsonl
+python tools/bg_batch.py gate                     # build overlay + full QA
+```
+
+`export` writes the exact key list with its English source and a context bundle
+(rules, matching glossary terms, character-voice notes, already translated lines
+from the same area). A translation agent returns one `{"key": ..., "value": ...}`
+JSON object per line in `output.jsonl`. `apply` refuses to write a work file
+unless every key belongs to the batch, exists in the source catalog, has a
+non-empty value that differs from English, and keeps all technical markers
+compatible. A separate review agent then checks meaning, voice, terminology and
+`they` agreement before the batch is committed.
+
+Batches never share keys, so several agents can translate in parallel as long as
+each one writes only its own `work/` file.
+
+## Installer verification
+
+`tools/aim_check.py` runs the AIM installer's own checks against the package
+without touching the game: strict GML lint, compile check, and the seam-catalog
+check against a pristine archive. It auto-detects a CLI built from the AIM
+checkout and the installed 1.0.8 archive, and warns when the CLI build and the
+installed AIM framework disagree.
+
+```powershell
+python tools/aim_check.py
+```
+
+Run it whenever the manifest, a GML hook, or the package layout changes, and
+before publishing a release.
+
 The QA tool is intentionally useful before the translation is complete. It
 reports exact source fallbacks separately, checks only translated overrides,
 and keeps semantic, possible missing-gender, gender-token, punctuation, marker,
