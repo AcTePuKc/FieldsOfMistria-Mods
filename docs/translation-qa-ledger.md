@@ -108,6 +108,22 @@ wave boundary leaves a coherent game: waves A through D cover character
 creation, menus, catalogs, quests, mail, the request board, and ambient speech,
 and only then do the per-character banks and cutscenes follow.
 
+### Throughput and the remaining budget
+
+Two rules keep the pipeline moving:
+
+- **Re-export a bundle immediately before launching its agent.** Bundles are
+  snapshots: the glossary and the voice notes keep growing, and a bundle made a
+  few rounds earlier ships without them. One translator received a set of inn
+  scenes with no voice guidance at all and had to reconstruct the register by
+  hand.
+- **Never edit a work file a running agent is editing.** Hand a reviewer the
+  fixes to make instead, as was done with the twelve participle defects.
+
+Measured over waves A through D, six concurrent agents land between two and
+three thousand keys per round. At that rate the 24,261 keys still outstanding
+need roughly ten more rounds.
+
 ## The `си` plus participle check and its false positives
 
 `participle_gender_candidates` finds lines where `си` plus a past participle, or
