@@ -35,6 +35,17 @@ RULES = ROOT / "mods/bulgarian-localization/translation/notes/localization_rules
 VOICES = ROOT / "mods/bulgarian-localization/translation/notes/character_voices.md"
 BATCH_ROOT = ROOT / ".archive/batches"
 PUNCTUATION_ONLY = re.compile(r"^[\s\.\,\!\?\-\u2026'\"]*$")
+# Source values that are placeholders or proper names rather than English prose.
+# Keeping them byte-identical is deliberate, so they must not fail the
+# "unchanged" check. The shipped French, Russian, and Spanish translations keep
+# the same values for the brand and song names below.
+INTENTIONAL_UNCHANGED_KEYS = {
+    "infusions/sure_strike/description",  # the 1.0.8 source value is the literal "blank"
+    "misc_local/nintendo",
+    "misc_local/play_station",
+    "misc_local/xbox",
+    "bell_sounds/tsukihotaru/name",       # Japanese track title, kept in romaji
+}
 WORD_RE = re.compile(r"[A-Za-z][A-Za-z'\-]{3,}")
 
 
@@ -253,10 +264,11 @@ def validate_values(entry: dict, source: dict[str, str],
         if key not in source:
             problems.append(f"{key}: not in the source catalog")
             continue
-        if not value.strip():
+        if not value.strip() and key not in qa.INTENTIONAL_EMPTY_KEYS:
             problems.append(f"{key}: empty value")
             continue
-        if value == source[key] and not PUNCTUATION_ONLY.match(source[key]):
+        if (value == source[key] and key not in INTENTIONAL_UNCHANGED_KEYS
+                and not PUNCTUATION_ONLY.match(source[key])):
             problems.append(f"{key}: unchanged from English source")
             continue
         if not qa.tokens_compatible(qa.tokens(source[key]), qa.tokens(value)):
@@ -359,7 +371,16 @@ def cmd_gate(args: argparse.Namespace) -> int:
         print(f"  {name:<32}{len(data[name]):>6}")
     print(f"  {'translated_entries_checked':<32}{data['translated_entries_checked']:>6}")
     print(f"  {'unchanged_from_source':<32}{len(data['unchanged_from_source']):>6}")
-    return run.returncode
+
+    print()
+    fonts = subprocess.run(
+        [py, str(TOOLS / "check_bg_font_coverage.py")],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    for line in (fonts.stdout or "").splitlines():
+        print(" ", line)
+    if fonts.returncode:
+        print("  font coverage FAILED - some characters would render as missing glyphs")
+    return max(run.returncode, fonts.returncode)
 
 
 def main() -> int:
