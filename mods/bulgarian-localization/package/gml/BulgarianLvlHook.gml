@@ -1,22 +1,22 @@
-function bulgarian_lvl_runtime() {
+function __package_bulgarian_lvl_runtime() {
     if (global[$ "__bulgarian_lvl_hook"] == undefined) {
         global.__bulgarian_lvl_hook = { registered: false };
     }
     return global.__bulgarian_lvl_hook;
 }
 
-function bulgarian_lvl_register() {
-    var _runtime = bulgarian_lvl_runtime();
+function __package_bulgarian_lvl_register() {
+    var _runtime = __package_bulgarian_lvl_runtime();
     if (_runtime.registered) return;
     _runtime.registered = true;
 
-    mmapi_on("ui.menu_opened", bulgarian_lvl_menu_opened);
-    mmapi_register(bulgarian_lvl_backfill_pronouns);
+    mmapi_on("ui.menu_opened", __package_bulgarian_lvl_menu_opened);
+    mmapi_register(__package_bulgarian_lvl_backfill_pronouns);
 }
 
 // Compatibility for saves created before Bulgarian was installed. Adapted with
 // permission from XernPL's Polish localization compatibility hook.
-function bulgarian_lvl_backfill_pronouns() {
+function __package_bulgarian_lvl_backfill_pronouns() {
     if (ARI == undefined || PRONOUNS == undefined) return;
     if (!is_struct(ARI) || !struct_exists(ARI, "pronouns")) return;
 
@@ -42,7 +42,7 @@ function bulgarian_lvl_backfill_pronouns() {
     mmapi_log_info("bulgarian_localization", "Added the missing Bulgarian pronoun profile to the loaded save state.");
 }
 
-function bulgarian_lvl_menu_opened(_ctx) {
+function __package_bulgarian_lvl_menu_opened(_ctx) {
     var _menu = _ctx.menu;
     if (_menu == undefined) return;
 
@@ -54,7 +54,7 @@ function bulgarian_lvl_menu_opened(_ctx) {
         );
 
         try {
-            bulgarian_lvl_find_and_replace(_menu.journal.left_body, _level_text);
+            __package_bulgarian_lvl_find_and_replace(_menu.journal.left_body, _level_text);
         } catch (_e) {
             mmapi_warn_rate_limited(
                 "bulgarian_lvl.player_menu",
@@ -87,7 +87,7 @@ function bulgarian_lvl_menu_opened(_ctx) {
     }
 }
 
-function bulgarian_lvl_find_and_replace(_node, _replacement) {
+function __package_bulgarian_lvl_find_and_replace(_node, _replacement) {
     if (_node == undefined || _node.freed) return;
 
     try {
@@ -105,7 +105,7 @@ function bulgarian_lvl_find_and_replace(_node, _replacement) {
         if (_children == undefined) return;
 
         for (var i = 0; i < array_length(_children); i++) {
-            bulgarian_lvl_find_and_replace(_children[i], _replacement);
+            __package_bulgarian_lvl_find_and_replace(_children[i], _replacement);
         }
     } catch (_e) {
         // A menu can be freed while it is closing; ignore that transient state.
@@ -113,4 +113,4 @@ function bulgarian_lvl_find_and_replace(_node, _replacement) {
 }
 
 mmapi_mod_declare("bulgarian_localization_lvl_hook", "0.0.1");
-bulgarian_lvl_register();
+__package_bulgarian_lvl_register();

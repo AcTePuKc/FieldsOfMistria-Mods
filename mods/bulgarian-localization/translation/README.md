@@ -1,9 +1,10 @@
 # Bulgarian localization workflow
 
 The game has no separate English source-cache file: cache values are English
-strings despite their language filenames. In Fields of Mistria 1.0.2 no single
-cache contains every valid key. `tools/prepare_bg_pipeline.py` generates the
-active `source_caches/canonical-1.0.2.meta.toml` catalog by preferring
+strings despite their language filenames. No single official cache contains
+every valid key. `tools/prepare_bg_pipeline.py` generates a catalog named for
+the target game archive (for example `source_caches/canonical-1.0.8.meta.toml`)
+by preferring
 `zh-Hans` and adding only keys missing from the other official caches. Value
 collisions are recorded in `localization_inspection/source_cache_reconciliation.json`.
 

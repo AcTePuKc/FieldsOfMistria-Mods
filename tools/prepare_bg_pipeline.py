@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare ignored Bulgarian translation work files from a current assets.zip."""
+"""Prepare ignored Bulgarian translation work files from a chosen assets.zip."""
 from __future__ import annotations
 
 import argparse
@@ -102,6 +102,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("archive", type=Path)
     ap.add_argument("--work", type=Path, default=Path("mods/bulgarian-localization/translation/source_keys"))
+    ap.add_argument(
+        "--game-version",
+        default="current",
+        help="Label used for the generated canonical source catalog (for example 1.0.8).",
+    )
     repo_root = Path(__file__).resolve().parents[1]
     args = ap.parse_args()
     inspection = repo_root / "localization_inspection"
@@ -109,15 +114,15 @@ def main() -> int:
     root = inspection / "extracted" / "assets" / "localization"
     if not list((root / "source_caches").glob("*.meta.toml")):
         raise RuntimeError("No source cache was extracted")
-    # No single cache is complete in 1.0.2. Build a key catalog that prefers
+    # No single official cache is complete. Build a key catalog that prefers
     # zh-Hans (the largest cache) and supplements only missing keys from the
     # remaining official caches. Colliding values are recorded for review.
     source, reconciliation = reconcile_source_caches(root)
     runtime_keys = add_runtime_supplements(source, args.archive)
     reconciliation["runtime_supplement_keys"] = runtime_keys
     reconciliation["catalog_key_count"] = len(source)
-    source_path = root / "source_caches" / "canonical-1.0.2.meta.toml"
-    write_table(source_path, "fom-canonical-source-1.0.2", "L10nSourceCache", source)
+    source_path = root / "source_caches" / f"canonical-{args.game_version}.meta.toml"
+    write_table(source_path, f"fom-canonical-source-{args.game_version}", "L10nSourceCache", source)
     (inspection / "source_cache_reconciliation.json").write_text(
         json.dumps(reconciliation, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
