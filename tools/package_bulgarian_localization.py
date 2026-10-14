@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
-"""Create a clean MOMI/AIM package from the generated Bulgarian overlay."""
+"""Create a clean MOMI/AIM package from the generated Bulgarian overlay.
+
+Run this with the release root, `mods/bulgarian-localization/package`. The mod
+directory itself also contains a stale `localization/` tree from an older
+layout, and packaging that by mistake produces a build with an outdated catalog
+and roughly a third of the current translation, so the catalog size is checked
+against the batch plan before anything is written.
+"""
 from __future__ import annotations
 
 import argparse
+import json
 import tomllib
 import zipfile
 from pathlib import Path
@@ -16,6 +24,35 @@ REQUIRED = {
     "gml/BulgarianLvlHook.gml",
 }
 PACKAGE_ROOTS = ("manifest.toml", "animations", "fiddle", "gml", "localization")
+PLAN = Path(__file__).resolve().parents[1] / "docs/bg-translation-batch-plan.json"
+
+
+def catalog_report(root: Path) -> tuple[int, int, int]:
+    """Return (catalog keys, translated values, expected catalog keys)."""
+    source = tomllib.loads(
+        (root / "localization/source_caches/bul.meta.toml").read_text(encoding="utf-8-sig")
+    )["asset_properties"]
+    translation = tomllib.loads(
+        (root / "localization/translations/bul.meta.toml").read_text(encoding="utf-8-sig")
+    )["asset_properties"]
+    translated = sum(1 for k in translation if k in source and translation[k] != source[k])
+    expected = 0
+    if PLAN.exists():
+        expected = int(json.loads(PLAN.read_text(encoding="utf-8")).get("source_catalog_keys", 0))
+    return len(source), translated, expected
+
+
+def check_catalog(root: Path) -> tuple[int, int]:
+    count, translated, expected = catalog_report(root)
+    if expected and count != expected:
+        raise SystemExit(
+            f"Refusing to package {root}:\n"
+            f"  its source catalog has {count} keys but the 1.0.8 plan has {expected}.\n"
+            f"  This usually means the release root is wrong. Pass "
+            f"'mods/bulgarian-localization/package', not the mod directory, and regenerate "
+            f"the tables with tools/rebuild_bg_package.py first."
+        )
+    return count, translated
 
 
 def package_files(root: Path) -> list[Path]:
@@ -59,12 +96,15 @@ def main() -> int:
         raise FileExistsError(f"Refusing to overwrite existing package: {output}")
     output.parent.mkdir(parents=True, exist_ok=True)
 
+    catalog, translated = check_catalog(root)
     files = package_files(root)
     with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for file in files:
             archive.write(file, file.relative_to(root).as_posix())
     count = validate_archive(output)
     print(f"Package verified: {output} ({count} files, {output.stat().st_size} bytes)")
+    print(f"  catalog {catalog} keys, {translated} translated "
+          f"({100 * translated / max(1, catalog):.1f} %), {catalog - translated} English fallbacks")
     return 0
 
 
