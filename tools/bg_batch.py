@@ -477,7 +477,8 @@ def validate_values(entry: dict, source: dict[str, str],
         if (value == source[key] and not unchanged_is_allowed(key, source[key])):
             problems.append(f"{key}: unchanged from English source")
             continue
-        if not qa.tokens_compatible(qa.tokens(source[key]), qa.tokens(value)):
+        if (key not in qa.INTENTIONAL_PLACEHOLDER_MISMATCHES
+                and not qa.tokens_compatible(qa.tokens(source[key]), qa.tokens(value))):
             problems.append(
                 f"{key}: token mismatch {dict(qa.tokens(source[key]))} -> {dict(qa.tokens(value))}")
             continue

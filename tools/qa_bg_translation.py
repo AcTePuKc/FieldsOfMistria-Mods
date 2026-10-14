@@ -48,6 +48,10 @@ INTENTIONAL_PLACEHOLDER_MISMATCHES = {
     "Conversations/gameplay_triggered/inspect_dragonsworn_tablet/2",
     "Conversations/Group Conversations/Adeline_Elsie/initiative/initiative/2",
     "Conversations/Group Conversations/Adeline_Elsie/initiative/initiative/3",
+    # March names the player with a possessive pronoun, so repeating [Ari] in the
+    # live branches would read as "and Ari's his husband".
+    "Conversations/Bank/March/Relationship Lines/Child/pregnancy/ari_pregnant_5/3",
+    "Conversations/Bank/March/Relationship Lines/Child/pregnancy/stork_pregnant_5/3",
 }
 GENDER_BRANCH_RE = re.compile(
     r"<he>(?P<he>.*?)</he><she>(?P<she>.*?)</she><they>(?P<they>.*?)</they>",

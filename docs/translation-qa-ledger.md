@@ -84,6 +84,37 @@ choices are genuinely required for natural Bulgarian.
 | Caldarus | Yes | Partial / translation in progress; QA complete for current work | QA complete for the 436 currently translated keys in `bul_caldarus_statue_general_early.meta.toml`, `bul_story_caldarus_essence_follow_up.meta.toml`, and `bul_story_mines_caldarus_recovery.meta.toml`. No stale extras remain; 2554 current Caldarus keys are still untranslated and require a later translation pass. |
 | Items, quests, UI, tutorials | Yes | Partial / historical QA | Check terminology drift and source coverage. |
 
+## Where to resume
+
+Work stopped for budget after wave D was finished and wave E had started. The
+tree is clean, the gate passes, and the release package builds and passes the AIM
+lint and seam check, so nothing needs repairing before the next batch.
+
+**State:** 25,948 of 44,241 keys translated (**58.7 %**), 31 of 66 batches with a
+work file. Wave D is complete; waves E and F remain, 17,706 keys.
+
+**Resume with these three steps:**
+
+1. `python tools/bg_batch.py list` to see which batches are `partial`, which are
+   `pending`, and the current coverage.
+2. Export a bundle immediately before launching its agent, never earlier:
+   `python tools/bg_batch.py export <batch_id>`. Bundles are snapshots of the
+   glossary and voice notes and go stale.
+3. Launch a translator with **two batches at a time**, one after another, and one
+   reviewer per **three** batches. The prompts that worked are the same shape as
+   the ones recorded in `docs/translation-qa-ledger.md` and
+   `mods/bulgarian-localization/translation/notes/batch_agent_guide.md`.
+
+**Already-partly-done batches:** `bul_dialogue_bank_march_01` holds 229 of 682
+keys; its `output.jsonl` keeps them, so a returning translator appends the
+remaining 453 rather than starting over. `bul_dialogue_bank_adeline_02`,
+`bul_dialogue_bank_balor_02`, `bul_dialogue_bank_caldarus_02` and
+`bul_dialogue_bank_march_02` have no output at all and start fresh.
+
+**After each group:** `python tools/rebuild_bg_package.py`,
+`python tools/bg_batch.py gate`, then commit. The gate ends with a single
+`GATE: PASS` or `GATE: FAIL` line naming the check that failed; read that line.
+
 ## How the remaining waves are staffed
 
 The pilot ran one translator and one reviewer per batch. That produced roughly
