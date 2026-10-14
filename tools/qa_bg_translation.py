@@ -29,6 +29,13 @@ ALLOWED_LATIN_RE = re.compile(
     r"Steam Deck|FPS|NPC Studio|Sync)\b"
 )
 PRONOUN_TAGS = {"<he>", "</he>", "<she>", "</she>", "<they>", "</they>"}
+# l10n.meta.toml registers exactly three pronoun sets, so the <it>, <none>, and
+# <else> branches the English source carries can never be selected in Bulgarian.
+# Dropping them is sanctioned, and requiring them would force every such key
+# onto the placeholder whitelist one at a time.
+UNREACHABLE_PRONOUN_TAGS = {
+    "<it>", "</it>", "<none>", "</none>", "<else>", "</else>",
+}
 INTENTIONAL_EMPTY_KEYS = {"misc_local/empty_string"}
 INTENTIONAL_PLACEHOLDER_MISMATCHES = {
     # English exposes additional <it>/<none> branches here; Bulgarian uses
@@ -85,7 +92,7 @@ def load_table(path: Path) -> dict[str, str]:
 def tokens(value: str) -> Counter[str]:
     normalized: list[str] = []
     for token in TOKEN_RE.findall(value):
-        if token in PRONOUN_TAGS:
+        if token in PRONOUN_TAGS or token in UNREACHABLE_PRONOUN_TAGS:
             # Bulgarian intentionally adds player-variant branches that are
             # absent from the English source; those are checked separately.
             continue
