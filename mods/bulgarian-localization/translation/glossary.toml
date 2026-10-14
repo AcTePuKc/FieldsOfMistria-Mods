@@ -345,6 +345,12 @@ status = "working"
 "Spring Breath" = { bulgarian = "Пролетен дъх", status = "approved for current work", notes = "Approved flower name. Write it as a quoted proper name inside sentences: цветя „Пролетен дъх“." }
 "Deluxe" = { bulgarian = "луксозен", status = "approved for current work", notes = "Use for the deluxe tier of furniture and items; разкошен is opulent rather than deluxe." }
 "female and male animal forms" = { bulgarian = "лексикална форма преди описателна", status = "approved for current work", notes = "Prefer the specific Bulgarian noun when one exists (крава/бик, патица/паток, кокошка/петел, кобила/жребец, овца/овен, зайка/заек). Fall back to женска/мъжка + noun only when Bulgarian has no distinct word, as with женска алпака and мъжка капибара." }
+"Boots" = { bulgarian = "ботуши", status = "approved for current work", notes = "Footwear. Check the English NAME, not the key: items/other/armor/crystal_boots is named Crystal Greaves in English and is legitimately Наколенници. The shipped French, Russian, and Spanish read Scrap Metal Boots and Verdigris Boots as boots." }
+"Greaves" = { bulgarian = "наколенници", status = "approved for current work", notes = "Leg armour covering the shin. Distinct from Ботуши (Boots); confusing the two was a real defect in the armour catalog." }
+"Hardwood" = { bulgarian = "твърдо дърво", status = "approved for current work", notes = "Material used in Crown Requests and higher-tier crafting." }
+"Artifact Replicator" = { bulgarian = "репликатор за артефакти", status = "approved for current work", notes = "Machine that produces replica furniture from a completed artifact." }
+"Crown Request" = { bulgarian = "поръчка от Короната", status = "approved for current work", notes = "Capital request board quest. Keep Короната capitalized; request titles read Поръчка от Короната: <категория>." }
+"Perpetual Soup" = { bulgarian = "вечен казан за супа", status = "approved for current work", notes = "The communal soup pot at the Sleeping Dragon Inn." }
 
 [names]
 "Adeline" = { bulgarian = "Аделайн", status = "approved for current work" }
