@@ -38,17 +38,16 @@ UNREACHABLE_PRONOUN_TAGS = {
 }
 INTENTIONAL_EMPTY_KEYS = {"misc_local/empty_string"}
 INTENTIONAL_PLACEHOLDER_MISMATCHES = {
-    # English exposes additional <it>/<none> branches here; Bulgarian uses
-    # its supported he/she/they variants after a context review.
+    # An entry is needed when a source token lives only inside an <it>, <none>,
+    # or <else> branch. The branch cannot be rendered, so Bulgarian correctly has
+    # one occurrence fewer and the counter reads that as a mismatch. Keeping the
+    # token inside a branch the player can never see is the worse outcome, and
+    # moving it out of the branch is worse still because then the translation
+    # carries a token the source no longer demands.
     "Conversations/Bank/Eiland/Relationship Lines/Relationship/post_8h_lines_romantic/eiland_post_8h_romantic_0/3",
-    # The Bulgarian pack registers exactly three pronoun sets in l10n.meta.toml,
-    # so the <it> and <none> branches the English source carries are unreachable
-    # and are dropped rather than left as Latin text inside tags.
+    "Conversations/gameplay_triggered/inspect_dragonsworn_tablet/2",
     "Conversations/Group Conversations/Adeline_Elsie/initiative/initiative/2",
     "Conversations/Group Conversations/Adeline_Elsie/initiative/initiative/3",
-    # Source has an <else> branch, but Bulgarian intentionally exposes only
-    # he/she/they; the runtime test showed that <else> is not a usable fallback.
-    "Conversations/gameplay_triggered/inspect_dragonsworn_tablet/2",
 }
 GENDER_BRANCH_RE = re.compile(
     r"<he>(?P<he>.*?)</he><she>(?P<she>.*?)</she><they>(?P<they>.*?)</they>",
