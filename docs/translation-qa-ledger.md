@@ -73,6 +73,38 @@ choices are genuinely required for natural Bulgarian.
 
 ## Open decisions
 
+### Plain `ти` address versus the they/them choice
+
+The QA report lists about 780 translated lines that address the player with an
+ordinary second-person singular verb and no `he/she/they` group, such as
+`Искаш да знаеш повече за ...?` or `Чух, че помогна на приюта`. They come from
+the recall-oriented `gender_review_candidates` section.
+
+Two readings are possible:
+
+1. The address form follows the pronoun choice, so a player who picks
+   `Те / Тях` should be addressed with `вие` forms throughout. On this reading
+   every one of those lines is a defect and needs a grouped token or a plural
+   rewrite.
+2. The pronoun choice only governs grammatical agreement where a gendered or
+   plural form actually appears. `искаш` carries no gender and no number
+   marking, so it serves all three choices, and a line only needs a group when
+   the sentence would otherwise be ungrammatical. On this reading the queue is
+   mostly working as intended.
+
+The evidence leans to the second reading. Reviewers of three separate batches
+examined the queue and left the plain `ти` lines in place, and the corpus
+carries more than 850 such lines across 165 work files, including batches that
+were reviewed line by line. Every line confirmed as a real defect so far was one
+where a participle or a plural form made the sentence ungrammatical for
+`they/them`; those are now covered by `participle_gender_candidates`, which is
+down to four confirmed false positives.
+
+The decision is the terminology owner's. Until it is made, do not mass-edit the
+queue: 780 lines is a large change, and the second reading is the current
+practice.
+
+
 - `Monster Powder`: temporarily prefer `Прах от чудовище`; compare against the
   item name `Чудовищен прах` before finalizing the glossary rule.
 - `Wintergreen`: approved project spelling is `гаултерия`; keep it consistent
