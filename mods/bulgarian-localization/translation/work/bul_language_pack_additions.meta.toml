@@ -10,7 +10,7 @@ asset_kind = "L10nTarget"
 "Conversations/Bank/Adeline/Gift Lines/gift_lines/paper/1" = "Благодаря."
 "Conversations/Bank/Adeline/Gift Lines/gift_lines/paper_2/init" = "А, благодаря, [Ari]! В работата си използвам много =хартия=. Точно от това имах нужда."
 "Conversations/Bank/Balor/Gift Lines/gift_lines/perfect_diamond_2/1" = "<he>Сигурен ли си, че си избрал</he><she>Сигурна ли си, че си избрала</she><they>Сигурни ли сте, че сте избрали</they> правилната професия? Май имаш търговски усет: знаеш какво ще се хареса на всеки."
-"Conversations/Bank/Balor/Gift Lines/gift_lines/perfect_diamond_2/init" = "=Перфектен диамант=! Благодаря, [Ari]."
+"Conversations/Bank/Balor/Gift Lines/gift_lines/perfect_diamond_2/init" = "=Безупречен диамант=! Благодаря, [Ari]."
 
 "Conversations/Bank/Stillwell/Banked Lines/packing_up/packing_up_1/init" = "Вече е време да затварям, но Третото око винаги е отворено. Поне за теб, [Ari]."
 "Conversations/Bank/Stillwell/Banked Lines/packing_up/packing_up_2/init" = "Уф, как мразя да прибирам сергията... Защо всичко е толкова тежко..."
