@@ -146,6 +146,28 @@ def glossary_subset(source: dict[str, str], keys: list[str], limit: int = 400) -
     return matched[:limit]
 
 
+def npc_names_in_text(keys: list[str], source: dict[str, str], limit: int = 8
+                      ) -> list[str]:
+    """NPCs whose English name appears in this batch's lines.
+
+    Group scenes and flavour batches are filed by scene rather than by character,
+    so the plan extracts no NPCs for them and the bundle reached the translator
+    with no voice guidance at all. The names in the text recover that.
+    """
+    catalog = {k[:-len("/name")]: v for k, v in source.items()
+               if k.startswith("npcs/") and k.endswith("/name")}
+    if not catalog:
+        return []
+    joined = "\n".join(source[k] for k in keys if k in source)
+    hits: list[tuple[int, str]] = []
+    for npc in catalog.values():
+        count = len(re.findall(rf"(?<![A-Za-z]){re.escape(npc)}(?![A-Za-z])", joined))
+        if count:
+            hits.append((count, npc))
+    hits.sort(key=lambda item: -item[0])
+    return [npc for _, npc in hits[:limit]]
+
+
 def voice_section(npcs: list[str], limit_chars: int = 4000) -> tuple[str, list[str], list[str]]:
     """Return (notes text, NPCs with notes, NPCs without notes)."""
     if not npcs:
@@ -316,7 +338,9 @@ def cmd_export(args: argparse.Namespace) -> int:
                   "gendered word about the player follows the player, not the writer.", ""]
         for key, npc in senders:
             lines.append(f"- `{key}` -> **{npc}**")
-    voices, covered_voices, missing_voices = voice_section(entry.get("npcs", []))
+    batch_npcs = list(dict.fromkeys(
+        list(entry.get("npcs", [])) + npc_names_in_text(entry["keys_list"], source)))
+    voices, covered_voices, missing_voices = voice_section(batch_npcs, limit_chars=9000)
     if voices:
         lines += ["", "## Character voice notes", "", voices]
     if missing_voices:
