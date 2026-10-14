@@ -33,6 +33,7 @@ SOURCE = ROOT / "mods/bulgarian-localization/package/localization/source_caches/
 GLOSSARY = ROOT / "mods/bulgarian-localization/translation/glossary.toml"
 RULES = ROOT / "mods/bulgarian-localization/translation/notes/localization_rules.md"
 VOICES = ROOT / "mods/bulgarian-localization/translation/notes/character_voices.md"
+GUIDE = ROOT / "mods/bulgarian-localization/translation/notes/batch_agent_guide.md"
 BATCH_ROOT = ROOT / ".archive/batches"
 PUNCTUATION_ONLY = re.compile(r"^[\s\.\,\!\?\-\u2026'\"]*$")
 # Source values that are placeholders or proper names rather than English prose.
@@ -257,6 +258,11 @@ def cmd_export(args: argparse.Namespace) -> int:
         lines += [f"- `{k}`\n  - EN: {en}\n  - BG: {bg}" for k, en, bg in wide]
     lines += ["", "## Full localization rules", "",
               RULES.read_text(encoding="utf-8") if RULES.exists() else "(rules file missing)"]
+    if GUIDE.exists():
+        lines += ["", "## Batch agent guide", "",
+                  "This is the contract for the translation and review passes, including the",
+                  "decisions the pilot already settled. Follow it exactly.", "",
+                  GUIDE.read_text(encoding="utf-8")]
     (out / "context.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     print(f"exported {entry['work_file']} -> {out}  ({len(entries)} keys)")

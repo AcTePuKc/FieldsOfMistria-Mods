@@ -1,0 +1,102 @@
+# Batch agent guide
+
+The contract for the translation and review agents that work through
+`docs/bg-translation-batch-plan.json`. The per-batch input bundle already embeds
+the full localization rules, the matching glossary terms, the character voice
+notes, the multi-line key list, and already translated lines from the same area.
+This file covers what the bundle cannot: how an agent must behave, and the hard
+rules the pilot established.
+
+`tools/bg_batch.py` is the only tool an agent needs:
+
+```powershell
+python tools/bg_batch.py export <batch>     # writes .archive/batches/<batch>/
+python tools/bg_batch.py apply <batch> --input .archive/batches/<batch>/output.jsonl
+python tools/bg_batch.py validate <batch>   # re-check a written work file
+python tools/bg_batch.py gate               # full QA over every work file
+```
+
+## Translator agent
+
+- Reads `input.json` (the exact key list with the English source) and
+  `context.md` in full before starting.
+- Writes `output.jsonl`, one `{"key": ..., "value": ...}` object per line, and
+  **appends in chunks of 80 to 120 keys** so a long run cannot lose work.
+- Copies keys verbatim. Never invents, renames, or drops a key.
+- Keeps every technical marker: `$...$`, `=...=`, `[...]`, `^...^`, `@`, `{...}`,
+  `%s`, `\n`, and `<he>...</he><she>...</she><they>...</they>`. Text inside
+  `$...$` and `=...=` is translated; the markers are not.
+- Preserves the line breaks listed in the multi-line section of `context.md`.
+  Adding a break to keep a line short is allowed; removing one is not.
+- Leaves no English word in a value, except `VRR`, `VSync`, `FPS`,
+  `NPC Studio`, brand names, and proper names exactly as the glossary spells them.
+- Uses no Latin letters at all. Tier and level numbers are Arabic (`2`, not
+  `II`). Damage multipliers use `×` with a Bulgarian decimal comma (`1,25×`).
+  Grid sizes keep the `NxN` form (`3x3`).
+- Writes Bulgarian quotation marks `„...“`, never em dashes, never ASCII quotes.
+  Uses `...` for interrupted speech and keeps `ѝ` where it means "to her".
+- Adds one grouped `<he>...</he><she>...</she><they>...</they>` token when the
+  line addresses the player and Bulgarian needs agreement, with plural
+  agreement throughout the `they` branch (ти→ви, си→сте, теб→вас,
+  можеш→можете, кажи→кажете). Prefers natural neutral wording when the
+  distinction carries no meaning.
+- Never adds tokens to `/prompts/` entries just because they contain "ти", and
+  never adds tokens to item names or item descriptions. The project has more
+  than a thousand translated item descriptions and every one is untokened.
+- Writes nothing outside `.archive/batches/<batch>/`, and deletes its own
+  scratch files there when it finishes.
+
+## Review agent
+
+The review pass is not a second translation. It reads the written work file
+against the English source and fixes what is wrong.
+
+Checks, in priority order:
+
+1. Meaning against the English source, line by line. Long letters hide dropped
+   sentences.
+2. Natural Bulgarian. Item descriptions are short, warm, concrete sentences;
+   dialogue must sound like the character, not like translated English.
+3. Character voice and register against the voice notes in the bundle.
+4. Terminology against the glossary, the bundle's already translated lines, and
+   `grep` across `translation/work/`.
+5. Player-agreement tokens: every line that addresses the player, with plural
+   agreement throughout the `they` branch.
+6. Line length for anything shown in a narrow menu.
+7. Typography and markers.
+
+Rules for the review agent:
+
+- Edits only its own work file. Nothing else, ever.
+- Keeps the TOML format: one key per line, unchanged keys, UTF-8 without BOM,
+  the same number of values.
+- Does not rewrite what is already good. A rewrite must fix a real defect.
+- When the official French, Russian, or Spanish translation disagrees with a
+  literal reading, check it: those localizations are a register reference, not a
+  source of meaning, but a consistent difference across all three is evidence.
+- Runs `python tools/bg_batch.py validate <batch>` last and reports the result.
+- Writes no scratch file in the repository root. Working files belong in
+  `.archive/batches/<batch>/` and are deleted before the agent finishes.
+- Reports every correction as before/after, plus anything left for manual
+  review.
+
+## Rules the pilot established
+
+Confirm a change against these before proposing it again.
+
+| Rule | Decision and evidence |
+| --- | --- |
+| Tier and level numbers | Arabic digits. The Spanish localization does the same (`Martillo sincronizado 2`), and the project already uses `Степен 1..6`. |
+| Cyrillic lookalike numerals | Rejected. `І` renders like `I`, but `IV` has no acceptable Cyrillic form because `Ѵ` is archaic. |
+| Damage and rate multipliers | `×` with a decimal comma: `1,25×`. |
+| Grid and area sizes | Plain Latin `x`, no spaces: `3x3`, `3x6`, `6x6`, `1x3`. This is a size, not a product. |
+| Times of day | 24-hour with `ч.`: `8pm` becomes `20:00 ч.`. French and Spanish also switch format. |
+| Item descriptions | No gender tokens. All translated item descriptions follow this. |
+| Pet skin item names | `Облик за любимец: X`. The shipped French, Russian, and Spanish all use a short skin noun. |
+| Flying Tome | `летящ фолиант`, not `том`. |
+| Fish, bug, and bait rarity | `обикновена / необичайна / рядка / легендарна`. Never `необикновена`. |
+| Void materials | `от Бездната` constructions. |
+| Voidite | `Безднит`. It is a different item from `Камък от Бездната` (Void Stone). |
+| Farm animal sex forms | Prefer the specific noun where Bulgarian has one (крава/бик, патица/паток, кобила/жребец, зайка/заек, овца/овен). Fall back to `женска/мъжка X` only where it does not, as with алпака and капибара. |
+| NPC journal job labels | Concise masculine occupational forms, including for women characters. A UI convention, not a dialogue rule. |
+| Untranslated values | Brand names (`Nintendo`, `PlayStation`, `Xbox`), the Japanese track title `Tsukihotaru`, the placeholder `blank`, and strings that are only markup plus punctuation such as `[Ari]!` stay identical to the source. They are recorded in the validator's allowlist. |
