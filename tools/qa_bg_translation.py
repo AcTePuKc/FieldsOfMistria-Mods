@@ -223,6 +223,8 @@ def main() -> int:
     parser.add_argument("--json", type=Path, help="write a JSON QA report")
     parser.add_argument("--verbose", action="store_true", help="print complete key lists")
     parser.add_argument("--max-line-length", type=int, default=70, help="warn when a rendered line exceeds this length")
+    parser.add_argument("--max-line-growth", type=float, default=1.4,
+                        help="and has also grown past this multiple of the English line")
     args = parser.parse_args()
 
     source = load_table(args.source)
@@ -255,11 +257,35 @@ def main() -> int:
     style = style_candidates(translated)
     gender_review = gender_review_candidates(source, translated)
     participle_review = participle_gender_candidates(source, translated)
-    long_lines = [
-        {"key": key, "max_length": max(map(len, value.splitlines() or [value]))}
-        for key, value in translated.items()
-        if max(map(len, value.splitlines() or [value])) > args.max_line_length
-    ]
+    # The useful signal is not absolute length: the English source itself reaches
+    # 233 characters, and Bulgarian runs about a tenth longer than English as a
+    # matter of course, so an absolute threshold flagged four thousand lines the
+    # source would also flag. A line is worth a look when it grew well past what
+    # English needed in the same box, and is long enough for wrapping to matter.
+    def rendered_length(value: str) -> int:
+        longest = 0
+        for line in value.splitlines() or [value]:
+            groups = list(GENDER_BRANCH_RE.finditer(line))
+            if not groups:
+                longest = max(longest, len(GENDER_TAG_RE.sub("", line)))
+                continue
+            for slot in ("he", "she", "they"):
+                rendered = GENDER_BRANCH_RE.sub(lambda m: m.group(slot), line)
+                longest = max(longest, len(GENDER_TAG_RE.sub("", rendered)))
+        return longest
+
+    long_lines = []
+    for key, value in translated.items():
+        rendered = rendered_length(value)
+        english = rendered_length(source[key])
+        if rendered > args.max_line_length and rendered > english * args.max_line_growth:
+            long_lines.append({
+                "key": key,
+                "max_length": rendered,
+                "english_length": english,
+                "growth": round(rendered / max(1, english), 2),
+            })
+    long_lines.sort(key=lambda item: -item["growth"])
     report = {
         "source_entries": len(source),
         "translation_entries": len(translation),

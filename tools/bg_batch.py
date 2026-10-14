@@ -581,12 +581,20 @@ def cmd_gate(args: argparse.Namespace) -> int:
     if build.returncode:
         return build.returncode
     report = ROOT / ".archive/batch-gate-qa.json"
+    if report.exists():
+        report.unlink()
     run = subprocess.run(
         [py, str(TOOLS / "qa_bg_translation.py"),
          str(overlay / "localization/source_caches/bul.meta.toml"),
          str(overlay / "localization/translations/bul.meta.toml"),
          "--json", str(report)],
         capture_output=True, text=True, encoding="utf-8")
+    if run.returncode and not report.exists():
+        # Without this the gate would read the previous run's report and report
+        # its numbers as if they described the current tree.
+        print(run.stdout.strip() or run.stderr.strip())
+        print("QA step failed and produced no report; refusing to reuse a stale one")
+        return 1
     data = json.loads(report.read_text(encoding="utf-8"))
     print("QA status:", data["status"])
     for name in ("missing_keys", "extra_keys", "empty_translations", "placeholder_mismatches",
