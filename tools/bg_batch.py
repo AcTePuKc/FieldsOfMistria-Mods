@@ -473,7 +473,17 @@ def cmd_gate(args: argparse.Namespace) -> int:
         print(" ", line)
     if fonts.returncode:
         print("  font coverage FAILED - some characters would render as missing glyphs")
-    return max(run.returncode, fonts.returncode)
+
+    print()
+    names = subprocess.run(
+        [py, str(TOOLS / "check_bg_names.py")],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    for line in (names.stdout or "").splitlines():
+        if line.startswith(("no misspelling", "misspellings found")) or line.startswith("  '"):
+            print(" ", line)
+    if names.returncode:
+        print("  name spelling FAILED - a proper name has more than one spelling")
+    return max(run.returncode, fonts.returncode, names.returncode)
 
 
 def main() -> int:
