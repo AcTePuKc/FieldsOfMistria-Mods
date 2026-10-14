@@ -4,6 +4,19 @@ This is the working ledger for the Bulgarian localization. It records scope
 and decisions; it is not a claim that a batch is final merely because it has a
 translation or QA commit.
 
+## Current coverage
+
+Against the 1.0.8 catalog of **44,241 keys**, with **12,831** translated
+(**29.0 %**) and 31,410 English fallbacks. The figure moves with every batch
+group; `python tools/bg_batch.py list` reports it per batch, and
+`python tools/rebuild_bg_package.py --check` reports it for the shipped package.
+
+Work is organised by `docs/bg-translation-batch-plan.json`: 66 non-overlapping
+batches across six play-visibility waves. Batch identity is frozen, so a finished
+batch keeps its key list and work-file name. `translation/notes/batch_agent_guide.md`
+records the translation and review contracts and the decisions the first pilot
+group settled.
+
 ## Workflow
 
 1. GPT prepares a source-grounded translation batch.
@@ -81,6 +94,39 @@ choices are genuinely required for natural Bulgarian.
 
 ## Initial findings from the current audit
 
+- **Added — `#...#` is emphasis, and its payload is translated.** Eight 1.0.8
+  strings wrap a shouted or stressed span in hash signs. The shipped Russian and
+  French translations translate the payload (`#FIRE#` → `#ОГОНЬ#`, `#CRACK#` →
+  `#ХРЯСЬ#`), and Spanish paraphrases and drops the markers. Leaving English
+  inside the markers is a defect, not a convention. The six catalog strings that
+  appeared to keep English payloads were simply still untranslated fallbacks.
+- **Added — `си` plus a past participle silently fixes the player's gender.**
+  `ако още не си ходил там` cannot serve the they/them selection and is wrong for
+  a female player. The QA report now lists these as
+  `participle_gender_candidates`. Neutralise the clause, or branch it:
+  `си ходил` / `си ходила` / `сте ходили`. A line whose subject is another
+  character is legitimate and must be left alone, which is why this is a review
+  candidate rather than a failure. The pattern also covers a short pronoun
+  between the auxiliary and the participle, as in `си ѝ занесла`.
+- **Added — when the participle's subject is the player, the speaker's gender is
+  irrelevant.** Four lines were wrongly feminised during the mail review because
+  the speaker was a woman, while the sentence actually reported what the player
+  had done. Branch those on the player's gender.
+- **Added — tier numbers are Arabic.** `Hammer Timing II` becomes `Работен
+  ритъм 2`. The shipped Spanish localization does the same, and the project
+  already used `Степен 1..6`. Cyrillic lookalikes are rejected: `І` renders like
+  `I`, but `IV` has no acceptable Cyrillic form because `Ѵ` is archaic.
+- **Added — grid sizes keep the `NxN` form.** `3x3`, `3x6`, `6x6`, and `1x3`
+  are sizes, not products, and the QA allowlist accepts them. Damage multipliers
+  use `×` with a decimal comma: `1,25×`.
+- **Added — times of day use the 24-hour clock.** `8pm` becomes `20:00 ч.`;
+  French and Spanish also switch format, only Russian keeps `8 вечера`.
+- **Added — multi-line values must not lose a break.** 177 of the 354 mail keys
+  contain `\n`. The batch bundle lists every such key with its break count, and
+  the validator rejects a value with fewer breaks than the source.
+- **Added — brand and track names stay as they are.** `Nintendo`, `PlayStation`,
+  `Xbox`, and the Japanese track `Tsukihotaru` are identical in the shipped
+  French, Russian, and Spanish translations.
 - **Corrected — Eiland romantic `eiland_post_8h_romantic_0/3`:** the source
   explicitly says that Eiland sees the person he cares about every day. The
   Bulgarian line now preserves that meaning with one grouped object variant:
