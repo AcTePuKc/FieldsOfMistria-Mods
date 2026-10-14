@@ -634,6 +634,21 @@ def cmd_gate(args: argparse.Namespace) -> int:
         print(" ", line)
     if gender.returncode:
         print("  request writer gender FAILED - a request disagrees with its own writer")
+
+    failures = []
+    if run.returncode:
+        failures.append("qa_bg_translation")
+    if fonts.returncode:
+        failures.append("font coverage")
+    if names.returncode:
+        failures.append("name and signature spelling")
+    if gender.returncode:
+        failures.append("request writer gender")
+    print()
+    if failures:
+        print(f"GATE: FAIL - {', '.join(failures)}")
+    else:
+        print("GATE: PASS - every check is clean")
     return max(run.returncode, fonts.returncode, names.returncode, gender.returncode)
 
 
