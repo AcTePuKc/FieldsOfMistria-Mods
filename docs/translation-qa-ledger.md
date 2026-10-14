@@ -84,6 +84,26 @@ choices are genuinely required for natural Bulgarian.
 | Caldarus | Yes | Partial / translation in progress; QA complete for current work | QA complete for the 436 currently translated keys in `bul_caldarus_statue_general_early.meta.toml`, `bul_story_caldarus_essence_follow_up.meta.toml`, and `bul_story_mines_caldarus_recovery.meta.toml`. No stale extras remain; 2554 current Caldarus keys are still untranslated and require a later translation pass. |
 | Items, quests, UI, tutorials | Yes | Partial / historical QA | Check terminology drift and source coverage. |
 
+## The `си` plus participle check and its false positives
+
+`participle_gender_candidates` finds lines where `си` plus a past participle, or
+`си` plus a gendered adjective, fixes the player's gender without a variant
+group. It is a recall-first check, so roughly half of what it reports is not a
+defect. Three patterns account for the noise:
+
+- **Impersonal constructions.** `Човек би си помислил…` and `би си помислил`
+  mean "one would think" and have no subject at all. Reviewers flagged two of
+  these on the `super_smart_frog` and Celine `cleanliness` lines.
+- **Address to someone other than the player.** `Надявам се, че не си въвлякъл
+  [Ari] в някоя от схемите си, Ейланд.` talks to Eiland, not to the player, so
+  the masculine form is right.
+- **Address to a non-player character.** Hayden scolding Henrietta with `не
+  можеш да си носител на награди` follows the chicken, not the player.
+
+A real report is a line where the second-person subject is the player. Those
+need either a neutral rewrite, which is preferred when the sentence survives it,
+or one grouped token when the perfect tense forces the participle to agree.
+
 ## Open decisions
 
 ### Plain `ти` address versus the they/them choice
