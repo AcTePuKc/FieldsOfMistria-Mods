@@ -95,6 +95,7 @@ Confirm a change against these before proposing it again.
 | Cyrillic lookalike numerals | Rejected. `І` renders like `I`, but `IV` has no acceptable Cyrillic form because `Ѵ` is archaic. |
 | Damage and rate multipliers | `×` with a decimal comma: `1,25×`. |
 | Grid and area sizes | Plain Latin `x`, no spaces: `3x3`, `3x6`, `6x6`, `1x3`. This is a size, not a product. |
+| Numeric ranges | Plain hyphen, matching the English source and the rest of the catalog: `1-3 семена`, `1-5-звездни ястия`. Do not introduce en dashes; the corpus has none. |
 | Times of day | 24-hour with `ч.`: `8pm` becomes `20:00 ч.`. French and Spanish also switch format. |
 | Item descriptions | No gender tokens. All translated item descriptions follow this. |
 | Pet skin item names | `Облик за любимец: X`. The shipped French, Russian, and Spanish all use a short skin noun. |
