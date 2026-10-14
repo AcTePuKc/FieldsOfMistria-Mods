@@ -1,14 +1,21 @@
 # Character voice note backlog
 
-`character_voices.md` currently covers only the NPCs whose dialogue was
-translated first: Eiland, Errol, Elsie, Hemlock, Josephine, and Juniper.
+`character_voices.md` currently covers the NPCs whose dialogue was translated
+first — Eiland, Errol, Elsie, Hemlock, Josephine, and Juniper — plus March,
+Adeline, and Valen, whose notes were derived from
+`tools/export_npc_voice_samples.py` output.
 
-The remaining dialogue banks have no voice guidance. Wave E of
-`docs/bg-translation-batch-plan.json` translates 12,882 keys across 28 NPCs, so a
-translator agent currently receives an empty voice section for 25 of them:
-Adeline, Balor, Caldarus, Celine, Darcy, Dell, Dozy, Hayden, Henrietta, Holt,
-Landen, Louis, Luc, Maple, March, Merri, Nora, Olric, Reina, Ryis, Seridia,
-Stillwell, Taliferro, Terithia, Valen, Vera, Wheedle, and Zorel.
+Wave E of `docs/bg-translation-batch-plan.json` translates 12,882 keys across 28
+NPCs, so 22 of them still reach a translator without voice guidance: Balor,
+Caldarus, Celine, Darcy, Dell, Dozy, Hayden, Henrietta, Holt, Landen, Louis,
+Luc, Maple, Merri, Nora, Olric, Reina, Ryis, Seridia, Stillwell, Taliferro,
+Terithia, Vera, Wheedle, and Zorel.
+
+The bundle no longer leaves this silent. When a batch involves a character
+without notes, `tools/bg_batch.py export` writes a **Character voice notes are
+not written yet** section naming them and telling the translator to derive the
+register from the batch's own lines, the character's translated lines elsewhere,
+and the official translations, keeping the characters distinct.
 
 ## Plan
 
