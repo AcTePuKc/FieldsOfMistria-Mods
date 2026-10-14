@@ -35,3 +35,4 @@ mods/*/localization/
 bin/
 obj/
 tools/*.exe
+tools/*/target/
