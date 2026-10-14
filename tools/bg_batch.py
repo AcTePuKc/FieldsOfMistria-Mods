@@ -208,7 +208,7 @@ def write_work_file(entry: dict, values: dict[str, str]) -> pathlib.Path:
 
 def read_agent_output(path: pathlib.Path) -> dict[str, str]:
     """Accept either one JSON object or an append-friendly JSONL file."""
-    text = path.read_text(encoding="utf-8").strip()
+    text = path.read_text(encoding="utf-8-sig").strip()
     if not text:
         return {}
     try:
@@ -243,23 +243,13 @@ def read_agent_output(path: pathlib.Path) -> dict[str, str]:
     return result
 
 
-def cmd_apply(args: argparse.Namespace) -> int:
-    plan = load_plan()
-    entry = find_batch(plan, args.batch)
-    source = load_source()
-    raw = read_agent_output(pathlib.Path(args.input))
-    if not raw:
-        raise SystemExit("Agent output is empty")
-    if not all(isinstance(k, str) and isinstance(v, str) for k, v in raw.items()):
-        raise SystemExit("Agent output must map string keys to string values")
-
+def validate_values(entry: dict, source: dict[str, str],
+                    values: dict[str, str]) -> tuple[list[str], list[str]]:
+    """Return (problems, keys not covered). Only checks keys inside the batch."""
     allowed = set(entry["keys_list"])
-    unknown = sorted(set(raw) - allowed)
-    missing = sorted(allowed - set(raw))
     problems: list[str] = []
-
-    for key in sorted(set(raw) & allowed):
-        value = raw[key]
+    for key in sorted(set(values) & allowed):
+        value = values[key]
         if key not in source:
             problems.append(f"{key}: not in the source catalog")
             continue
@@ -272,6 +262,55 @@ def cmd_apply(args: argparse.Namespace) -> int:
         if not qa.tokens_compatible(qa.tokens(source[key]), qa.tokens(value)):
             problems.append(
                 f"{key}: token mismatch {dict(qa.tokens(source[key]))} -> {dict(qa.tokens(value))}")
+    return problems, sorted(allowed - set(values))
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    plan = load_plan()
+    entry = find_batch(plan, args.batch)
+    source = load_source()
+    path = work_path(entry)
+    if not path.exists():
+        print(f"{entry['work_file']} does not exist yet")
+        return 1
+    values = tomllib.loads(path.read_text(encoding="utf-8-sig")).get("asset_properties", {})
+    extra = sorted(set(values) - set(entry["keys_list"]))
+    if extra:
+        print(f"  {len(extra)} key(s) present in the file but not in this batch: {extra[:5]}")
+    relevant = {k: v for k, v in values.items() if k in set(entry["keys_list"])}
+    problems, missing = validate_values(entry, source, relevant)
+    print(f"{entry['work_file']}: {len(relevant)}/{entry['keys']} keys present")
+    if missing:
+        print(f"  missing {len(missing)}: {missing[:5]}")
+    for line in problems[:40]:
+        print("  -", line)
+    if len(problems) > 40:
+        print(f"  ... and {len(problems) - 40} more")
+    ok = not problems and not extra
+    print("RESULT:", "OK" if ok else "PROBLEMS")
+    return 0 if ok else 1
+
+
+def cmd_apply(args: argparse.Namespace) -> int:
+    plan = load_plan()
+    entry = find_batch(plan, args.batch)
+    source = load_source()
+    raw = read_agent_output(pathlib.Path(args.input))
+    if not raw:
+        raise SystemExit("Agent output is empty")
+    if not all(isinstance(k, str) and isinstance(v, str) for k, v in raw.items()):
+        raise SystemExit("Agent output must map string keys to string values")
+
+    allowed = set(entry["keys_list"])
+    unknown = sorted(set(raw) - allowed)
+    existing: dict[str, str] = {}
+    path = work_path(entry)
+    if path.exists():
+        existing = tomllib.loads(path.read_text(encoding="utf-8-sig")).get("asset_properties", {})
+    values = {**{k: v for k, v in existing.items() if k in allowed},
+              **{k: v for k, v in raw.items() if k in allowed}}
+
+    problems, missing = validate_values(entry, source, values)
     if unknown:
         problems.append(f"{len(unknown)} key(s) not in this batch: {unknown[:5]}")
     if problems and not args.force:
@@ -282,9 +321,7 @@ def cmd_apply(args: argparse.Namespace) -> int:
             print(f"  ... and {len(problems)-40} more")
         return 1
 
-    values = {k: v for k, v in raw.items() if k in allowed}
     path = write_work_file(entry, values)
-    covered = len(values) - len(missing)
     print(f"wrote {path}")
     print(f"  keys written: {len(values)}/{entry['keys']}  (missing {len(missing)})")
     if problems and args.force:
@@ -339,6 +376,10 @@ def main() -> int:
     apply.add_argument("--input", required=True)
     apply.add_argument("--force", action="store_true")
     apply.set_defaults(func=cmd_apply)
+
+    validate = sub.add_parser("validate")
+    validate.add_argument("batch")
+    validate.set_defaults(func=cmd_validate)
 
     gate = sub.add_parser("gate")
     gate.set_defaults(func=cmd_gate)
