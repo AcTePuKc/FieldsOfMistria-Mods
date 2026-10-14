@@ -100,3 +100,7 @@ Confirm a change against these before proposing it again.
 | Farm animal sex forms | Prefer the specific noun where Bulgarian has one (крава/бик, патица/паток, кобила/жребец, зайка/заек, овца/овен). Fall back to `женска/мъжка X` only where it does not, as with алпака and капибара. |
 | NPC journal job labels | Concise masculine occupational forms, including for women characters. A UI convention, not a dialogue rule. |
 | Untranslated values | Brand names (`Nintendo`, `PlayStation`, `Xbox`), the Japanese track title `Tsukihotaru`, the placeholder `blank`, and strings that are only markup plus punctuation such as `[Ari]!` stay identical to the source. They are recorded in the validator's allowlist. |
+| Hash markers | `#...#` is emphasis. Preserve the markers and translate the payload, exactly like `$...$`. Russian and French both do. |
+| `си` plus a participle | A line with `си ходил` fixes the player's gender even when nothing else does. Neutralise it, or branch it: `си ходил` / `си ходила` / `сте ходили`. |
+| Multi-line values | Keep at least as many `\n` as the English source, in the same places. Adding a break for width is allowed; removing one is not. |
+| Pet skin item names | `Облик за любимец: X`. |

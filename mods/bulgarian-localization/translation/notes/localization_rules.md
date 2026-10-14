@@ -82,6 +82,50 @@ becomes:
 
 The current Bulgarian form is `@НЕВЕРОЯТНО!`.
 
+## Hash (`#...#`) marker
+
+Text enclosed in hash signs is emphasis markup. It appears in eight 1.0.8
+strings, mostly single words shouted or stressed: `#FIRE#`, `#CRACK#`,
+`#step right up#`, `#Worm#`, `#The Incident.#`.
+
+When translating:
+
+- preserve the opening and closing `#` exactly;
+- **translate the text inside them**, exactly as with `$...$` and `=...=`;
+- keep the emphasised span emphasised, and do not move the markers to a
+  different part of the sentence.
+
+The shipped Russian and French translations both translate the payload:
+`#FIRE#` becomes `#ОГОНЬ#` and `#FUEGO#`, `#CRACK#` becomes `#ХРЯСЬ#` and
+`#CRAC#`, `#step right up#` becomes `#подходите#` and `#approche#`. Spanish
+drops the markers and paraphrases, which is not the Bulgarian approach.
+
+Leaving the English payload inside the markers is a defect, not a convention.
+Six strings in the catalog appeared to keep English inside `#...#` only because
+those keys were still untranslated fallbacks.
+
+## Missing player agreement on `си` plus a participle
+
+A line that addresses the player with `си` and a past participle silently fixes
+the player's gender, even when no other part of the sentence reveals it:
+
+```text
+ако още не си ходил там        # masculine only
+ако още не си ходила там       # feminine
+ако още не сте ходили там      # they
+```
+
+This class is easy to miss because the line looks neutral. The QA ledger's
+Josephine token-audit rule covers it: an unbranched line is not automatically
+neutral, and a line must match the established `they` style whenever it directly
+addresses the player.
+
+Prefer the grammatically safe neutral rewrite when one exists (`че изпрати
+толкова много кюлчета` instead of `че си изпратил ...`). When the speaker's
+gender is irrelevant but the player's is not, add one grouped token. When the
+speaker is a known woman describing her own action, the feminine form is correct
+and needs no token.
+
 ## Player pronouns and grammatical variants
 
 The public Bulgarian pack exposes exactly three player choices:
