@@ -346,6 +346,20 @@ def validate_values(entry: dict, source: dict[str, str],
         if value.count("\n") < source_breaks:
             problems.append(
                 f"{key}: newline count dropped from {source_breaks} to {value.count(chr(10))}")
+            continue
+        body = value.rstrip("\n")
+        if body != body.strip():
+            problems.append(f"{key}: leading or trailing whitespace")
+        if "  " in value:
+            problems.append(f"{key}: double space")
+        if "\t" in value:
+            problems.append(f"{key}: tab character")
+        if value.count("„") != value.count("“"):
+            problems.append(
+                f"{key}: unbalanced Bulgarian quotes ({value.count('„')} open, {value.count('“')} close)")
+        for quote in ('"', "'"):
+            if quote in value and quote not in source[key]:
+                problems.append(f"{key}: ASCII quote {quote!r} added")
     return problems, sorted(allowed - set(values))
 
 

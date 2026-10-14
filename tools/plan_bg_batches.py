@@ -11,6 +11,7 @@ so parallel agents can each own one work file without collisions.
 """
 from __future__ import annotations
 
+import argparse
 import collections
 import json
 import pathlib
@@ -122,16 +123,74 @@ def kind_of(keys: list[str]) -> str:
     return "prose"
 
 
-def npc_of(name: str) -> str | None:
+def known_npcs(src: dict[str, str]) -> set[str]:
+    """NPCs the source catalog actually has dialogue banks for."""
+    names: set[str] = set()
+    for key in src:
+        parts = key.split("/")
+        if len(parts) > 2 and parts[0] == "Conversations" and parts[1] == "Bank":
+            names.add(parts[2])
+    return names
+
+
+def npc_of(name: str, known: set[str]) -> list[str]:
+    """NPCs whose voice notes belong in the context for this unit."""
     p = name.split("/")
     if len(p) > 2 and p[0] == "Conversations" and p[1] == "Bank":
-        return p[2]
-    if name.startswith("Cutscenes/Heart Events/"):
-        return p[2] if len(p) > 2 else None
-    return None
+        return [p[2]]
+    if len(p) > 2 and p[0] == "Cutscenes" and p[1] == "Heart Events":
+        return [p[2]]
+    # Group conversations and festival lines encode the participants in the unit
+    # name, for example Adeline_Celine_Reina. Keep only real NPC names, so a
+    # suffix such as Post_FNATI or Group_2 is not mistaken for a character.
+    if len(p) > 2 and p[0] == "Conversations" and p[1] in (
+            "Group Conversations", "Festival Lines"):
+        return [part for part in p[2].split("_") if part in known]
+    return []
+
+
+def refresh_npcs() -> int:
+    """Recompute only the `npcs` field of an existing plan.
+
+    Batch identity has to stay stable: a batch that has been translated and
+    committed must keep its work file name and key list forever, so regenerating
+    the plan from the current remaining keys is destructive and only allowed
+    with --force.
+    """
+    if not OUT_JSON.exists():
+        print("no plan to refresh", file=sys.stderr)
+        return 2
+    plan = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+    src = tomllib.loads(SRC.read_text(encoding="utf-8-sig"))["asset_properties"]
+    known = known_npcs(src)
+    changed = 0
+    for batch in plan["batches"]:
+        names = sorted({n for unit in batch["units"] for n in npc_of(unit, known)})
+        if names != batch.get("npcs", []):
+            batch["npcs"] = names
+            changed += 1
+    OUT_JSON.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n",
+                        encoding="utf-8", newline="\n")
+    print(f"refreshed npcs on {changed} of {len(plan['batches'])} batches")
+    return 0
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--force", action="store_true",
+                        help="Rebuild the plan from the keys that are still untranslated. "
+                             "This renumbers batches and drops finished ones.")
+    parser.add_argument("--refresh-npcs", action="store_true",
+                        help="Only recompute the npcs field of the existing plan.")
+    args = parser.parse_args()
+    if args.refresh_npcs:
+        return refresh_npcs()
+    if OUT_JSON.exists() and not args.force:
+        print(f"{OUT_JSON} already exists. Batch identity must stay stable, so it will "
+              "not be regenerated.\nUse --refresh-npcs to update character names, or "
+              "--force to rebuild from the current remaining keys.")
+        return 0
+
     src = tomllib.loads(SRC.read_text(encoding="utf-8-sig"))["asset_properties"]
     work: dict[str, str] = {}
     for f in sorted(WORK.glob("*.toml")):
@@ -150,12 +209,13 @@ def main() -> int:
         pieces.extend(split_unit(name, keys, chars, MAX_BATCH_CHARS))
 
     rows = []
+    known = known_npcs(src)
     for name, keys in pieces:
         rows.append({
             "unit": name,
             "wave": wave_of(name),
             "kind": kind_of(keys),
-            "npc": npc_of(name),
+            "npcs": npc_of(name, known),
             "keys": len(keys),
             "chars": sum(chars[k] for k in keys),
             "keys_list": sorted(keys),
@@ -194,7 +254,7 @@ def main() -> int:
                     "keys": sum(u["keys"] for u in current),
                     "chars": sum(u["chars"] for u in current),
                     "kind": "+".join(sorted({u["kind"] for u in current})),
-                    "npcs": sorted({u["npc"] for u in current if u["npc"]}),
+                    "npcs": sorted({n for u in current for n in u["npcs"]}),
                     "keys_list": sorted(k for u in current for k in u["keys_list"]),
                 })
                 current, current_chars = [], 0
