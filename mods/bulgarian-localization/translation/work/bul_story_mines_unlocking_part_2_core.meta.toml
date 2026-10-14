@@ -4,7 +4,7 @@ asset_kind = "L10nTarget"
 
 [asset_properties]
 "Cutscenes/Story Events/Mines/unlocking_the_mines_pt_2/unlocking_the_mines_pt_2/init" = "[Ari]! Какъв радостен ден! Повишаването на Ранга на града на Мистрия показва, че сме на прав път."
-"Cutscenes/Story Events/Mines/unlocking_the_mines_pt_2/unlocking_the_mines_pt_2/1" = "Само си помислете... ако оставим Мините затворени, можем да насочим усилията си към други градски начинания—"
+"Cutscenes/Story Events/Mines/unlocking_the_mines_pt_2/unlocking_the_mines_pt_2/1" = "Само си помислете... ако оставим Мините затворени, можем да насочим усилията си към други градски начинания..."
 "Cutscenes/Story Events/Mines/unlocking_the_mines_pt_2/unlocking_the_mines_pt_2/2" = "Ерол, и двамата знаем, че градът няма да продължи да се развива без надежден източник на камък и руда. А новите артефакти за музея също ще са от голяма полза!"
 "Cutscenes/Story Events/Mines/unlocking_the_mines_pt_2/unlocking_the_mines_pt_2/3" = "Виждам, че няма да ви разубедя и двамата."
 "Cutscenes/Story Events/Mines/unlocking_the_mines_pt_2/unlocking_the_mines_pt_2/4" = "Добре, добре. Ще продължим с повторното отваряне."

@@ -468,6 +468,12 @@ def validate_values(entry: dict, source: dict[str, str],
         for quote in ('"', "'"):
             if quote in value and quote not in source[key]:
                 problems.append(f"{key}: ASCII quote {quote!r} added")
+        if "\u2014" in value:
+            problems.append(
+                f"{key}: em dash; write the punctuation the reader will see, either a comma "
+                f"or three dots, because build_bg_overlay rewrites em dashes silently")
+        if "\u2026" in value:
+            problems.append(f"{key}: single-character ellipsis; use three dots instead")
     return problems, sorted(allowed - set(values))
 
 

@@ -3,7 +3,7 @@ id = "fom-bg-work-story-mines-sealing-scroll"
 asset_kind = "L10nTarget"
 
 [asset_properties]
-"Cutscenes/Story Events/Mines/sealing_scroll/procuring_the_sealing_scroll/init" = "Ето те! Имам добри новини — свързах се с продавач."
+"Cutscenes/Story Events/Mines/sealing_scroll/procuring_the_sealing_scroll/init" = "Ето те! Имам добри новини, свързах се с продавач."
 "Cutscenes/Story Events/Mines/sealing_scroll/procuring_the_sealing_scroll/1" = "Продавачът полага големи усилия да пази самоличността си в тайна и иска плащане в непроследими кюлчета и скъпоценни камъни."
 "Cutscenes/Story Events/Mines/sealing_scroll/procuring_the_sealing_scroll/2" = "Смяташ ли, че ще се справиш с това?"
 "Cutscenes/Story Events/Mines/sealing_scroll/procuring_the_sealing_scroll/2/prompts/0" = "Да, благодаря, че откри свитъка!"
