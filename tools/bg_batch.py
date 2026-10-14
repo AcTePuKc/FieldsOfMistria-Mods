@@ -187,6 +187,46 @@ def existing_examples(source: dict[str, str], keys: list[str],
     return near, wide
 
 
+def canonical_names() -> dict[str, str]:
+    """English name -> Bulgarian name, taken from every translated `/name` key.
+
+    Dialogue quotes items, locations, and creatures inside `$...$` markers, but
+    nothing in the bundle tells a translator what the canonical Bulgarian name
+    of that item is. This index supplies it.
+    """
+    source = load_source()
+    index: dict[str, str] = {}
+    for path in sorted(WORK.glob("*.toml")):
+        values = tomllib.loads(path.read_text(encoding="utf-8-sig")).get("asset_properties", {})
+        for key, value in values.items():
+            if not key.endswith("/name") or key not in source or value == source[key]:
+                continue
+            index.setdefault(source[key], value)
+    return index
+
+
+def referenced_names(keys: list[str], source: dict[str, str]) -> list[tuple[str, str]]:
+    """Canonical Bulgarian names for the highlighted spans this batch quotes."""
+    index = canonical_names()
+    lowered = {name.lower(): bulgarian for name, bulgarian in index.items()}
+    wanted: list[str] = []
+    for key in keys:
+        if key not in source:
+            continue
+        for match in re.findall(r"\$([^$\r\n]+)\$|=([^=\r\n]+)=", source[key]):
+            for candidate in match:
+                candidate = candidate.strip()
+                if candidate and candidate not in wanted:
+                    wanted.append(candidate)
+    rows: list[tuple[str, str]] = []
+    for name in wanted:
+        bulgarian = index.get(name) or lowered.get(name.lower())
+        if bulgarian:
+            rows.append((name, bulgarian))
+    rows.sort()
+    return rows
+
+
 def cmd_export(args: argparse.Namespace) -> int:
     plan = load_plan()
     entry = find_batch(plan, args.batch)
@@ -236,6 +276,14 @@ def cmd_export(args: argparse.Namespace) -> int:
     if voices:
         lines += ["", "## Character voice notes", "", voices]
     near, wide = existing_examples(source, entry["keys_list"])
+    names = referenced_names(entry["keys_list"], source)
+    if names:
+        lines += ["", "## Canonical names this batch quotes", "",
+                  "These English names appear inside `$...$` or `=...=` markers in this",
+                  "batch's source lines, and these are their approved Bulgarian forms from",
+                  "the shipped catalog. Use them exactly; do not invent a variant.", ""]
+        for english, bulgarian in names:
+            lines.append(f"- {english} -> **{bulgarian}**")
     multiline = [(k, source[k].count("\n")) for k in entry["keys_list"]
                  if k in source and "\n" in source[k]]
     if multiline:

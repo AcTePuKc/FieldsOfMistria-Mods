@@ -23,6 +23,11 @@ python tools/bg_batch.py gate               # full QA over every work file
 - Writes `output.jsonl`, one `{"key": ..., "value": ...}` object per line, and
   **appends in chunks of 80 to 120 keys** so a long run cannot lose work.
 - Copies keys verbatim. Never invents, renames, or drops a key.
+- Uses the **Canonical names this batch quotes** section for every name that
+  appears inside `$...$` or `=...=` in the source. Those are the shipped
+  Bulgarian item, location, and festival names; a dialogue line must reuse them
+  exactly rather than invent a variant. If a quoted name is missing from that
+  section, check the glossary and `grep` the work files before choosing.
 - Keeps every technical marker: `$...$`, `=...=`, `[...]`, `^...^`, `@`, `{...}`,
   `%s`, `\n`, and `<he>...</he><she>...</she><they>...</they>`. Text inside
   `$...$` and `=...=` is translated; the markers are not.
