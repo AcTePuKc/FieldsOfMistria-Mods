@@ -33,6 +33,8 @@ SOURCE = ROOT / "mods/bulgarian-localization/package/localization/source_caches/
 GLOSSARY = ROOT / "mods/bulgarian-localization/translation/glossary.toml"
 RULES = ROOT / "mods/bulgarian-localization/translation/notes/localization_rules.md"
 VOICES = ROOT / "mods/bulgarian-localization/translation/notes/character_voices.md"
+LETTERS_TABLE = (ROOT / "_private_work/localization-starter-kit/reference/supplements"
+                 "/breakup/letters.toml")
 GUIDE = ROOT / "mods/bulgarian-localization/translation/notes/batch_agent_guide.md"
 BATCH_ROOT = ROOT / ".archive/batches"
 PUNCTUATION_ONLY = re.compile(r"^[\s\.\,\!\?\-\u2026'\"]*$")
@@ -239,6 +241,27 @@ def referenced_names(keys: list[str], source: dict[str, str]) -> list[tuple[str,
     return rows
 
 
+def letter_senders(keys: list[str]) -> list[tuple[str, str]]:
+    """Sender of each `letters/` key, from the game's own fiddle table.
+
+    Letters are written in the first person and never name their author, so a
+    translator cannot tell whether the writer is a man or a woman. The extracted
+    fiddle table carries an `npc` field for every letter, which settles it.
+    """
+    if not LETTERS_TABLE.exists():
+        return []
+    table = tomllib.loads(LETTERS_TABLE.read_text(encoding="utf-8-sig"))
+    rows: list[tuple[str, str]] = []
+    for key in keys:
+        if not key.startswith("letters/"):
+            continue
+        name = key.split("/", 1)[1].split("/")[0]
+        entry = table.get(name)
+        if isinstance(entry, dict) and entry.get("npc"):
+            rows.append((key, str(entry["npc"])))
+    return rows
+
+
 def cmd_export(args: argparse.Namespace) -> int:
     plan = load_plan()
     entry = find_batch(plan, args.batch)
@@ -284,6 +307,15 @@ def cmd_export(args: argparse.Namespace) -> int:
         lines.append(f"- **{t['term']}** -> {t.get('bulgarian','?')}  ({t.get('status','')})")
     if not terms:
         lines.append("- (no glossary term matched; use existing work files for terminology)")
+    senders = letter_senders(entry["keys_list"])
+    if senders:
+        lines += ["", "## Who wrote each letter", "",
+                  "Letters are written in the first person and never name their author. This",
+                  "is the sender recorded in the game's own letter table. Every gendered word",
+                  "the writer uses about themselves must agree with that sender, and any",
+                  "gendered word about the player follows the player, not the writer.", ""]
+        for key, npc in senders:
+            lines.append(f"- `{key}` -> **{npc}**")
     voices, covered_voices, missing_voices = voice_section(entry.get("npcs", []))
     if voices:
         lines += ["", "## Character voice notes", "", voices]
@@ -553,7 +585,18 @@ def cmd_gate(args: argparse.Namespace) -> int:
             print(" ", line)
     if names.returncode:
         print("  name spelling FAILED - a proper name has more than one spelling")
-    return max(run.returncode, fonts.returncode, names.returncode)
+
+    print()
+    gender = subprocess.run(
+        [py, str(TOOLS / "check_bg_request_gender.py"),
+         str(overlay / "localization/source_caches/bul.meta.toml"),
+         str(overlay / "localization/translations/bul.meta.toml")],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    for line in (gender.stdout or "").splitlines():
+        print(" ", line)
+    if gender.returncode:
+        print("  request writer gender FAILED - a request disagrees with its own writer")
+    return max(run.returncode, fonts.returncode, names.returncode, gender.returncode)
 
 
 def main() -> int:
