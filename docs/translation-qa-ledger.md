@@ -6,8 +6,8 @@ translation or QA commit.
 
 ## Current coverage
 
-Against the 1.0.8 catalog of **44,241 keys**, with **12,831** translated
-(**29.0 %**) and 31,410 English fallbacks. The figure moves with every batch
+Against the 1.0.8 catalog of **44,241 keys**, with **15,406** translated
+(**34.8 %**) and 28,835 English fallbacks. The figure moves with every batch
 group; `python tools/bg_batch.py list` reports it per batch, and
 `python tools/rebuild_bg_package.py --check` reports it for the shipped package.
 
@@ -16,6 +16,19 @@ batches across six play-visibility waves. Batch identity is frozen, so a finishe
 batch keeps its key list and work-file name. `translation/notes/batch_agent_guide.md`
 records the translation and review contracts and the decisions the first pilot
 group settled.
+
+Two coverage figures matter, and they answer different questions:
+
+| Figure | Value | What it means |
+| --- | ---: | --- |
+| Catalog coverage | 15,406 / 44,241 (**34.8 %**) | How much of the game a player sees in Bulgarian. |
+| Plan progress | 6,421 / 35,256 (**18.2 %**) | How much of the work still outstanding when the plan was frozen is done. |
+
+The plan deliberately covers only the keys that were untranslated when it was
+frozen, so the two figures differ by the 8,985 keys that already shipped. That
+split is verified rather than assumed: every batch key exists in the current
+catalog, no key sits in two batches, and **all 8,985 unplanned keys are
+translated**, so no untranslated key can fall outside a batch.
 
 ## Workflow
 
