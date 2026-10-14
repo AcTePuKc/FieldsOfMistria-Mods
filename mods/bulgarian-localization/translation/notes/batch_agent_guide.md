@@ -48,6 +48,13 @@ python tools/bg_batch.py gate               # full QA over every work file
 - Never adds tokens to `/prompts/` entries just because they contain "ти", and
   never adds tokens to item names or item descriptions. The project has more
   than a thousand translated item descriptions and every one is untokened.
+- May let a single grouped token span a whole sentence, including its final `!`
+  or `?`. The engine renders exactly one branch, so punctuation inside that
+  branch is correct and the reader never sees the others. Splitting one idea
+  into two or three groups just to move the punctuation out is worse. The QA
+  report flags these as `style_review_candidates` with the reason "sentence
+  punctuation inside"; that flag is advisory, not a defect, and reviewers should
+  not churn on it.
 - Writes nothing outside `.archive/batches/<batch>/`, and deletes its own
   scratch files there when it finishes.
 
