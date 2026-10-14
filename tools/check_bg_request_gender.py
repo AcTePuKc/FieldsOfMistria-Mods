@@ -24,14 +24,14 @@ DEFAULT_TRANSLATION = (ROOT / "mods/bulgarian-localization/package/localization"
                        "/translations/bul.meta.toml")
 
 FEMALE = {
-    "Adeline", "Celine", "Darcy", "Dell", "Dozy", "Elsie", "Henrietta",
-    "Josephine", "Juniper", "Maple", "Merri", "Nora", "Reina", "Seridia",
-    "Terithia", "Vera",
+    "Adeline", "Celine", "Darcy", "Dell", "Elsie", "Henrietta", "Josephine",
+    "Juniper", "Maple", "Merri", "Nora", "Reina", "Seridia", "Terithia",
+    "Vera", "Zorel",
 }
 MALE = {
-    "Balor", "Caldarus", "Eiland", "Errol", "Hayden", "Hemlock", "Holt",
-    "Landen", "Louis", "Luc", "March", "Olric", "Ryis", "Stillwell",
-    "Taliferro", "Valen", "Wheedle", "Zorel",
+    "Balor", "Caldarus", "Dozy", "Eiland", "Errol", "Hayden", "Hemlock",
+    "Holt", "Landen", "Louis", "Luc", "March", "Olric", "Ryis", "Stillwell",
+    "Taliferro", "Valen", "Wheedle",
 }
 MASCULINE = re.compile(
     r"\b(Бих искал|не съм сигурен|не съм намерил|готов съм|искал съм|"

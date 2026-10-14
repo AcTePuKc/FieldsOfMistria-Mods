@@ -45,6 +45,24 @@ NAMES: dict[str, tuple[str, ...]] = {
     "Драконовата заклетница": ("Драконовата заклетница",),
 }
 
+# Character signatures: an English string that must always be rendered the same
+# way. Every new dialogue batch re-invented these until this check existed, so a
+# deviation here is a defect rather than a style choice.
+SIGNATURES: dict[str, str] = {
+    "Gya ha ha!": "Га-ха-ха!",
+    "GYA HA HA!": "ГА-ХА-ХА!",
+    "Gya ha ha!!": "Га-ха-ха!!",
+    "Kya ha ha!": "Кя-ха-ха!",
+    "KYA HA HA!": "КЯ-ХА-ХА!",
+    "Oh ho ho!": "О-хо-хо!",
+    "Oh ho ho ho!": "О-хо-хо-хо!",
+    "OH HO HO!": "О-ХО-ХО!",
+    "OH HO HO HO!": "О-ХО-ХО-ХО!",
+    "Ohoho!": "О-хо-хо!",
+    "Ohohoho!": "О-хо-хо-хо!",
+    "Bee fact!": "Пчелен факт!",
+}
+
 
 def occurrences(text: str, token: str) -> int:
     """Count whole-word Cyrillic matches, so Ейлан is not found inside Ейланд."""
@@ -72,6 +90,20 @@ def main() -> int:
         count = occurrences(joined, name)
         if count:
             print(f"  {name:<26}{count}")
+
+    signature_problems: list[tuple[str, str, str, str]] = []
+    for key, value in table.items():
+        english = source.get(key)
+        if english is None or value == english or english not in SIGNATURES:
+            continue
+        approved = SIGNATURES[english]
+        if approved not in value:
+            signature_problems.append((english, approved, value, key))
+    if signature_problems:
+        print(f"\nsignature strings rendered differently: {len(signature_problems)}")
+        for english, approved, value, key in signature_problems[:40]:
+            print(f"  {english!r} should contain {approved!r}, found {value[:60]!r} in {key}")
+        problems.extend(("signature", english, key) for english, _, _, key in signature_problems)
 
     if not problems:
         print("\nno misspelling of an approved name was found")
