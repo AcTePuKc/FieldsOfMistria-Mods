@@ -104,6 +104,9 @@ Confirm a change against these before proposing it again.
 | Voidite | `Безднит`. It is a different item from `Камък от Бездната` (Void Stone). |
 | Farm animal sex forms | Prefer the specific noun where Bulgarian has one (крава/бик, патица/паток, кобила/жребец, зайка/заек, овца/овен). Fall back to `женска/мъжка X` only where it does not, as with алпака and капибара. |
 | NPC journal job labels | Concise masculine occupational forms, including for women characters. A UI convention, not a dialogue rule. |
+| `Alda` versus `Aldarian` | Two different English adjectives, and Bulgarian keeps them apart: `Alda` is **алдийски**, `Aldarian` is **алдарийски**. The shipped Russian translation draws the same line (`Альдийский` against `Альдарийский`). Do not unify them. |
+| Dragonsworn equipment names | The craftable `items/` armor uses the indefinite modifier (`Нагръдник на Драконов заклетник`). The `player_assets/` wardrobe entries, which are the armor of Seridia herself, use the definite form (`Нагръдник на Драконовия заклетник`). Both are deliberate. |
+| Juniper's laugh | One form per English length: `Oh ho ho ho!` is `О-хо-хо-хо!`, `Oh ho ho!` is `О-хо-хо!`, and the shouted `OH HO HO HO!` is `О-ХО-ХО-ХО!`. Keep the hyphens. |
 | Untranslated values | Brand names (`Nintendo`, `PlayStation`, `Xbox`), the Japanese track title `Tsukihotaru`, the placeholder `blank`, and strings that are only markup plus punctuation such as `[Ari]!` stay identical to the source. They are recorded in the validator's allowlist. |
 | Hash markers | `#...#` is emphasis. Preserve the markers and translate the payload, exactly like `$...$`. Russian and French both do. |
 | `си` plus a participle | A line with `си ходил` fixes the player's gender even when nothing else does. Neutralise it, or branch it: `си ходил` / `си ходила` / `сте ходили`. |
