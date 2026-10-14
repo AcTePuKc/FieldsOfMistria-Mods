@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""Batch tooling for the Bulgarian localization.
+
+Subcommands
+-----------
+list                  show every planned batch and whether it is done
+export BATCH          write .archive/batches/<batch>/ with the agent input bundle
+apply BATCH --input F validate an agent JSON result and write the work TOML file
+gate                  rebuild the overlay and run the localization QA
+
+The plan itself comes from docs/bg-translation-batch-plan.json, produced by
+tools/plan_bg_batches.py. A batch is "applied" when its work file exists in
+translation/work/, so no separate state file can drift out of sync.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import re
+import sys
+import tomllib
+
+TOOLS = pathlib.Path(__file__).resolve().parent
+ROOT = TOOLS.parent
+sys.path.insert(0, str(TOOLS))
+
+import qa_bg_translation as qa  # noqa: E402
+
+PLAN = ROOT / "docs/bg-translation-batch-plan.json"
+WORK = ROOT / "mods/bulgarian-localization/translation/work"
+SOURCE = ROOT / "mods/bulgarian-localization/package/localization/source_caches/bul.meta.toml"
+GLOSSARY = ROOT / "mods/bulgarian-localization/translation/glossary.toml"
+RULES = ROOT / "mods/bulgarian-localization/translation/notes/localization_rules.md"
+VOICES = ROOT / "mods/bulgarian-localization/translation/notes/character_voices.md"
+BATCH_ROOT = ROOT / ".archive/batches"
+PUNCTUATION_ONLY = re.compile(r"^[\s\.\,\!\?\-\u2026'\"]*$")
+WORD_RE = re.compile(r"[A-Za-z][A-Za-z'\-]{3,}")
+
+
+def load_plan() -> dict:
+    return json.loads(PLAN.read_text(encoding="utf-8"))
+
+
+def load_source() -> dict[str, str]:
+    return tomllib.loads(SOURCE.read_text(encoding="utf-8-sig"))["asset_properties"]
+
+
+def find_batch(plan: dict, batch: str) -> dict:
+    wanted = batch
+    if not wanted.endswith(".meta.toml"):
+        wanted = f"{wanted}.meta.toml"
+    for entry in plan["batches"]:
+        if entry["work_file"] == wanted or entry["work_file"].removesuffix(".meta.toml") == batch:
+            return entry
+    raise SystemExit(f"Unknown batch: {batch}")
+
+
+def work_path(entry: dict) -> pathlib.Path:
+    return WORK / entry["work_file"]
+
+
+def applied_keys(entry: dict) -> set[str]:
+    path = work_path(entry)
+    if not path.exists():
+        return set()
+    values = tomllib.loads(path.read_text(encoding="utf-8-sig")).get("asset_properties", {})
+    source = load_source()
+    return {k for k, v in values.items() if k in source and v != source[k]}
+
+
+def cmd_list(args: argparse.Namespace) -> int:
+    plan = load_plan()
+    source = load_source()
+    for wave, label in sorted(plan["waves"].items()):
+        entries = [b for b in plan["batches"] if b["wave"] == wave]
+        print(f"\n{label}")
+        for entry in entries:
+            done = applied_keys(entry)
+            state = "pending"
+            if done:
+                state = "done" if len(done) >= entry["keys"] else f"partial {len(done)}/{entry['keys']}"
+            path = work_path(entry)
+            extra = ""
+            if path.exists():
+                values = tomllib.loads(path.read_text(encoding="utf-8-sig"))["asset_properties"]
+                stale = [k for k in values if k not in source]
+                if stale:
+                    extra = f"  STALE={len(stale)}"
+            print(f"  [{state:<16}] {entry['work_file']:<58}"
+                  f"{entry['keys']:>6} keys {entry['chars']:>7} chars{extra}")
+    return 0
+
+
+def glossary_subset(source: dict[str, str], keys: list[str], limit: int = 400) -> list[dict]:
+    data = tomllib.loads(GLOSSARY.read_text(encoding="utf-8-sig"))
+    terms: list[dict] = []
+    for section in ("terms", "names"):
+        for term, payload in data.get(section, {}).items():
+            if isinstance(payload, dict):
+                terms.append({"section": section, "term": term, **payload})
+    haystack = " \n ".join(source[k] for k in keys if k in source).lower()
+    matched = [t for t in terms if re.search(rf"(?<![a-z]){re.escape(str(t['term']).lower())}(?![a-z])", haystack)]
+    matched.sort(key=lambda t: -len(str(t["term"])))
+    return matched[:limit]
+
+
+def voice_section(npcs: list[str], limit_chars: int = 4000) -> str:
+    if not VOICES.exists():
+        return ""
+    text = VOICES.read_text(encoding="utf-8")
+    blocks = re.split(r"\n(?=## )", text)
+    wanted = [b for b in blocks if any(npc.lower() in b.split("\n")[0].lower() for npc in npcs)]
+    return "\n".join(wanted)[:limit_chars]
+
+
+def existing_examples(source: dict[str, str], keys: list[str], limit: int = 60) -> list[tuple[str, str, str]]:
+    """Already-translated lines that share a key prefix with this batch."""
+    prefixes = {"/".join(k.split("/")[:3]) for k in keys}
+    rows: list[tuple[str, str, str]] = []
+    for path in sorted(WORK.glob("*.toml")):
+        values = tomllib.loads(path.read_text(encoding="utf-8-sig")).get("asset_properties", {})
+        for key, value in values.items():
+            if key in source and value != source[key] and "/".join(key.split("/")[:3]) in prefixes:
+                rows.append((key, source[key], value))
+    rows.sort()
+    return rows[:limit]
+
+
+def cmd_export(args: argparse.Namespace) -> int:
+    plan = load_plan()
+    entry = find_batch(plan, args.batch)
+    source = load_source()
+    out = BATCH_ROOT / entry["work_file"].removesuffix(".meta.toml")
+    out.mkdir(parents=True, exist_ok=True)
+
+    entries = [{"key": k, "source": source[k]} for k in entry["keys_list"] if k in source]
+    missing = [k for k in entry["keys_list"] if k not in source]
+    payload = {
+        "batch": entry["work_file"],
+        "wave": entry["wave"],
+        "wave_label": plan["waves"][entry["wave"]],
+        "kind": entry["kind"],
+        "npcs": entry.get("npcs", []),
+        "units": entry["units"],
+        "keys": len(entries),
+        "missing_from_source": missing,
+        "entries": entries,
+        "output_contract": {
+            "file": "output.jsonl",
+            "shape": "one JSON object per line: {\"key\": \"<exact key>\", \"value\": \"<Bulgarian value>\"}",
+            "rules": [
+                "Write one line per key and APPEND as you go, so no work is lost.",
+                "Include every key from entries, with the key copied exactly.",
+                "Never invent, rename, or omit technical markers: $...$, =...=, [...] , ^...^, @, {} or <he>/<she>/<they>.",
+                "Translate the text INSIDE $...$ and =...= markers.",
+                "Do not leave English words in a value.",
+            ],
+        },
+    }
+    (out / "input.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+    terms = glossary_subset(source, entry["keys_list"])
+    lines = [f"# Batch {entry['work_file']}", "",
+             f"- wave: {plan['waves'][entry['wave']]}",
+             f"- keys: {len(entries)}",
+             f"- units: {', '.join(entry['units'][:12])}",
+             f"- npcs: {', '.join(entry.get('npcs', [])) or '-'}", "",
+             "## Glossary terms that occur in this batch", ""]
+    for t in terms:
+        lines.append(f"- **{t['term']}** -> {t.get('bulgarian','?')}  ({t.get('status','')})")
+    if not terms:
+        lines.append("- (no glossary term matched; use existing work files for terminology)")
+    voices = voice_section(entry.get("npcs", []))
+    if voices:
+        lines += ["", "## Character voice notes", "", voices]
+    examples = existing_examples(source, entry["keys_list"])
+    if examples:
+        lines += ["", "## Already translated lines from the same area", ""]
+        lines += [f"- `{k}`\n  - EN: {en}\n  - BG: {bg}" for k, en, bg in examples]
+    lines += ["", "## Full localization rules", "",
+              RULES.read_text(encoding="utf-8") if RULES.exists() else "(rules file missing)"]
+    (out / "context.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+    print(f"exported {entry['work_file']} -> {out}  ({len(entries)} keys)")
+    if missing:
+        print(f"  WARNING keys missing from source catalog: {len(missing)}")
+    return 0
+
+
+def write_work_file(entry: dict, values: dict[str, str]) -> pathlib.Path:
+    slug = entry["work_file"].removesuffix(".meta.toml")
+    identifier = "fom-bg-work-" + slug.removeprefix("bul_").replace("_", "-")
+    lines = [
+        "[meta_properties]",
+        f"id = {json.dumps(identifier, ensure_ascii=False)}",
+        'asset_kind = "L10nTarget"',
+        "",
+        "[asset_properties]",
+    ]
+    lines += [f"{json.dumps(k, ensure_ascii=False)} = {json.dumps(v, ensure_ascii=False)}"
+              for k, v in sorted(values.items())]
+    path = work_path(entry)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    return path
+
+
+def read_agent_output(path: pathlib.Path) -> dict[str, str]:
+    """Accept either one JSON object or an append-friendly JSONL file."""
+    text = path.read_text(encoding="utf-8").strip()
+    if not text:
+        return {}
+    try:
+        whole = json.loads(text)
+    except json.JSONDecodeError:
+        whole = None
+    if isinstance(whole, dict):
+        result: dict[str, str] = {}
+        for key, value in whole.items():
+            if isinstance(value, dict) and "key" in value and "value" in value:
+                result[str(value["key"])] = str(value["value"])
+            else:
+                result[str(key)] = str(value)
+        return result
+
+    result = {}
+    for number, line in enumerate(text.splitlines(), 1):
+        line = line.strip().rstrip(",")
+        if not line or line in ("[", "]"):
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise SystemExit(f"{path}:{number}: not valid JSON: {exc}") from exc
+        if isinstance(row, dict) and "key" in row and "value" in row:
+            result[str(row["key"])] = str(row["value"])
+        elif isinstance(row, dict) and len(row) == 1:
+            key, value = next(iter(row.items()))
+            result[str(key)] = str(value)
+        else:
+            raise SystemExit(f"{path}:{number}: expected {{\"key\": ..., \"value\": ...}}")
+    return result
+
+
+def cmd_apply(args: argparse.Namespace) -> int:
+    plan = load_plan()
+    entry = find_batch(plan, args.batch)
+    source = load_source()
+    raw = read_agent_output(pathlib.Path(args.input))
+    if not raw:
+        raise SystemExit("Agent output is empty")
+    if not all(isinstance(k, str) and isinstance(v, str) for k, v in raw.items()):
+        raise SystemExit("Agent output must map string keys to string values")
+
+    allowed = set(entry["keys_list"])
+    unknown = sorted(set(raw) - allowed)
+    missing = sorted(allowed - set(raw))
+    problems: list[str] = []
+
+    for key in sorted(set(raw) & allowed):
+        value = raw[key]
+        if key not in source:
+            problems.append(f"{key}: not in the source catalog")
+            continue
+        if not value.strip():
+            problems.append(f"{key}: empty value")
+            continue
+        if value == source[key] and not PUNCTUATION_ONLY.match(source[key]):
+            problems.append(f"{key}: unchanged from English source")
+            continue
+        if not qa.tokens_compatible(qa.tokens(source[key]), qa.tokens(value)):
+            problems.append(
+                f"{key}: token mismatch {dict(qa.tokens(source[key]))} -> {dict(qa.tokens(value))}")
+    if unknown:
+        problems.append(f"{len(unknown)} key(s) not in this batch: {unknown[:5]}")
+    if problems and not args.force:
+        print(f"FAILED validation for {entry['work_file']}:")
+        for line in problems[:40]:
+            print("  -", line)
+        if len(problems) > 40:
+            print(f"  ... and {len(problems)-40} more")
+        return 1
+
+    values = {k: v for k, v in raw.items() if k in allowed}
+    path = write_work_file(entry, values)
+    covered = len(values) - len(missing)
+    print(f"wrote {path}")
+    print(f"  keys written: {len(values)}/{entry['keys']}  (missing {len(missing)})")
+    if problems and args.force:
+        print(f"  forced despite {len(problems)} validation problem(s)")
+    if missing:
+        (BATCH_ROOT / entry["work_file"].removesuffix(".meta.toml") / "missing.txt").write_text(
+            "\n".join(missing) + "\n", encoding="utf-8", newline="\n")
+    return 0
+
+
+def cmd_gate(args: argparse.Namespace) -> int:
+    import subprocess
+
+    overlay = ROOT / ".archive/batch-gate-overlay"
+    py = sys.executable
+    build = subprocess.run(
+        [py, str(TOOLS / "build_bg_overlay.py"),
+         "--source", str(SOURCE), "--work", str(WORK), "--overlay", str(overlay)],
+        capture_output=True, text=True, encoding="utf-8")
+    print(build.stdout.strip() or build.stderr.strip())
+    if build.returncode:
+        return build.returncode
+    report = ROOT / ".archive/batch-gate-qa.json"
+    run = subprocess.run(
+        [py, str(TOOLS / "qa_bg_translation.py"),
+         str(overlay / "localization/source_caches/bul.meta.toml"),
+         str(overlay / "localization/translations/bul.meta.toml"),
+         "--json", str(report)],
+        capture_output=True, text=True, encoding="utf-8")
+    data = json.loads(report.read_text(encoding="utf-8"))
+    print("QA status:", data["status"])
+    for name in ("missing_keys", "extra_keys", "empty_translations", "placeholder_mismatches",
+                 "latin_letter_warnings", "semantic_review_candidates", "style_review_candidates",
+                 "gender_review_candidates", "line_length_warnings"):
+        print(f"  {name:<32}{len(data[name]):>6}")
+    print(f"  {'translated_entries_checked':<32}{data['translated_entries_checked']:>6}")
+    print(f"  {'unchanged_from_source':<32}{len(data['unchanged_from_source']):>6}")
+    return run.returncode
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("list")
+
+    export = sub.add_parser("export")
+    export.add_argument("batch")
+    export.set_defaults(func=cmd_export)
+
+    apply = sub.add_parser("apply")
+    apply.add_argument("batch")
+    apply.add_argument("--input", required=True)
+    apply.add_argument("--force", action="store_true")
+    apply.set_defaults(func=cmd_apply)
+
+    gate = sub.add_parser("gate")
+    gate.set_defaults(func=cmd_gate)
+
+    args = parser.parse_args()
+    if args.command == "list":
+        return cmd_list(args)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
