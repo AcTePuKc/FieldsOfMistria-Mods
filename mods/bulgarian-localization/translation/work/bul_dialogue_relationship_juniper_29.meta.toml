@@ -5,7 +5,7 @@ asset_kind = "L10nTarget"
 [asset_properties]
 "Conversations/Bank/Juniper/Relationship Lines/Relationship/post_8h_lines_romantic/juniper_post_8h_romantic_question_0/1" = "Умът <he>ти</he><she>ти</she><they>ви</they> добре ли е? А тялото?"
 "Conversations/Bank/Juniper/Relationship Lines/Relationship/post_8h_lines_romantic/juniper_post_8h_romantic_question_0/1/prompts/0" = "Умът ми...? Трябва ли да се притеснявам, Джунипър?"
-"Conversations/Bank/Juniper/Relationship Lines/Relationship/post_8h_lines_romantic/juniper_post_8h_romantic_question_0/1/prompts/1" = "Тялото ми...? Да не си намислила нещо, Джунипър?"
+"Conversations/Bank/Juniper/Relationship Lines/Relationship/post_8h_lines_romantic/juniper_post_8h_romantic_question_0/1/prompts/1" = "Тялото ми...? Да не <he>си намислил</he><she>си намислила</she><they>сте намислили</they> нещо, Джунипър?"
 "Conversations/Bank/Juniper/Relationship Lines/Relationship/post_8h_lines_romantic/juniper_post_8h_romantic_question_0/2" = "Н-не! Просто исках да попитам как <he>си</he><she>си</she><they>сте</they>."
 "Conversations/Bank/Juniper/Relationship Lines/Relationship/post_8h_lines_romantic/juniper_post_8h_romantic_question_0/3" = "Нали така трябва да се пита?"
 "Conversations/Bank/Juniper/Relationship Lines/Relationship/post_8h_lines_romantic/juniper_post_8h_romantic_question_0/4" = "<he>Стига си се хилил така</he><she>Стига си се хилила така</she><they>Стига сте се хилили така</they>! Марш!"

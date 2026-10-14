@@ -23,6 +23,7 @@ SOURCE = ROOT / "mods/bulgarian-localization/package/localization/source_caches/
 # approved form -> misspellings that must never appear
 NAMES: dict[str, tuple[str, ...]] = {
     "Аделайн": ("Аделин", "Аделина", "Аделаин"),
+    "Елси": ("Елзи", "Елис", "Елса"),
     "Ейланд": ("Айланд", "Ейленд", "Айленд"),
     "Калдаръс": ("Калдарус", "Калдарас", "Калдарес"),
     "Джунипър": ("Джунипур", "Джунипър", "Джунипур"),
