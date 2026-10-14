@@ -235,6 +235,18 @@ def cmd_export(args: argparse.Namespace) -> int:
     if voices:
         lines += ["", "## Character voice notes", "", voices]
     near, wide = existing_examples(source, entry["keys_list"])
+    multiline = [(k, source[k].count("\n")) for k in entry["keys_list"]
+                 if k in source and "\n" in source[k]]
+    if multiline:
+        lines += ["", "## Multi-line values - preserve the line breaks exactly", "",
+                  f"**{len(multiline)} keys** in this batch contain `\\n` in the English source.",
+                  "The Bulgarian value must keep at least as many `\\n` as the source, in the",
+                  "same positions. Dropping one destroys a paragraph break in the game UI.",
+                  "You may add a line break to keep a line short, but never remove one.", ""]
+        for key, count in multiline[:80]:
+            lines.append(f"- `{key}` - {count} `\\n`")
+        if len(multiline) > 80:
+            lines.append(f"- ... and {len(multiline) - 80} more")
     if near:
         lines += ["", "## Already translated lines from the same area", ""]
         lines += [f"- `{k}`\n  - EN: {en}\n  - BG: {bg}" for k, en, bg in near]
@@ -329,6 +341,11 @@ def validate_values(entry: dict, source: dict[str, str],
         if not qa.tokens_compatible(qa.tokens(source[key]), qa.tokens(value)):
             problems.append(
                 f"{key}: token mismatch {dict(qa.tokens(source[key]))} -> {dict(qa.tokens(value))}")
+            continue
+        source_breaks = source[key].count("\n")
+        if value.count("\n") < source_breaks:
+            problems.append(
+                f"{key}: newline count dropped from {source_breaks} to {value.count(chr(10))}")
     return problems, sorted(allowed - set(values))
 
 
