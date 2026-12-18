@@ -31,6 +31,11 @@ python tools/bg_batch.py gate               # full QA over every work file
 - Keeps every technical marker: `$...$`, `=...=`, `[...]`, `^...^`, `@`, `{...}`,
   `%s`, `\n`, and `<he>...</he><she>...</she><they>...</they>`. Text inside
   `$...$` and `=...=` is translated; the markers are not.
+- The Bulgarian pronoun profile has only `he`, `she`, and `they`. English source
+  may also contain `<it>`, `<none>`, or `<else>` branches; do not copy those
+  unreachable branches into Bulgarian values. Preserve technical markers in
+  the reachable text, and add a neutral `[Ari]` where the Bulgarian line needs
+  the player's name.
 - Preserves the line breaks listed in the multi-line section of `context.md`.
   Adding a break to keep a line short is allowed; removing one is not.
 - Leaves no English word in a value, except `VRR`, `VSync`, `FPS`,
@@ -40,6 +45,12 @@ python tools/bg_batch.py gate               # full QA over every work file
   Grid sizes keep the `NxN` form (`3x3`).
 - Writes Bulgarian quotation marks `„...“`, never em dashes, never ASCII quotes.
   Uses `...` for interrupted speech and keeps `ѝ` where it means "to her".
+- Do not use `уау` in Bulgarian dialogue. Translate interjections by their
+  function and the speaker's voice, not by a fixed English-to-Bulgarian list.
+  Surprise may be `О`, `Еха`, `Леле` or no interjection at all; pain, frustration,
+  hesitation and disgust need different wording. Keep an exclamation only when
+  it adds something to the line, and vary repeated reactions naturally without
+  making a restrained character sound theatrical.
 - Adds one grouped `<he>...</he><she>...</she><they>...</they>` token when the
   line addresses the player and Bulgarian needs agreement, with plural
   agreement throughout the `they` branch (ти→ви, си→сте, теб→вас,
@@ -102,7 +113,7 @@ Confirm a change against these before proposing it again.
 | Cyrillic lookalike numerals | Rejected. `І` renders like `I`, but `IV` has no acceptable Cyrillic form because `Ѵ` is archaic. |
 | Damage and rate multipliers | `×` with a decimal comma: `1,25×`. |
 | Grid and area sizes | Plain Latin `x`, no spaces: `3x3`, `3x6`, `6x6`, `1x3`. This is a size, not a product. |
-| Numeric ranges | Plain hyphen, matching the English source and the rest of the catalog: `1-3 семена`, `1-5-звездни ястия`. Do not introduce en dashes; the corpus has none. |
+| Hyphens and numeric ranges | Use the plain hyphen-minus (`-`), including for ranges: `1-3 семена`, `1-5-звездни ястия`. The build normalizer converts en dashes (`–`) to `-`; em dashes (`—`) receive separate punctuation cleanup. |
 | Written laughs and catchphrases | These are character signatures and must be spelled the same way every time. Hayden's `Gya ha ha!` is **`Га-ха-ха!`**, shouted **`ГА-ХА-ХА!`**. Terithia's `KYA HA HA!` is **`Кя-ха-ха!`**, shouted **`КЯ-ХА-ХА!`**. Juniper's `Oh ho ho ho!` is **`О-хо-хо-хо!`**, shouted **`О-ХО-ХО-ХО!`**. Luc's `Bee fact!` is **`Пчелен факт!`**. Keep the hyphens and match the source's capitals. `tools/check_bg_names.py` enforces all of these. |
 | `[fiance]` in the engagement lines | An engine token, exactly like `[Ari]`. **Keep it verbatim in Latin letters**; never translate it to годеник or годеница, because the engine substitutes the partner's name and any Bulgarian inflection around it would break. The shipped French, Russian, and Spanish source caches contain zero occurrences of it, which is what marks it as a 1.0.8 engine addition rather than prose. |
 | Times of day | 24-hour with `ч.`: `8pm` becomes `20:00 ч.`. French and Spanish also switch format. |

@@ -21,7 +21,7 @@ TOKEN_RE = re.compile(
 # reported rather than hidden.
 TECHNICAL_TEXT_RE = re.compile(
     r"(?:\[[^\]\r\n]+\]|\{[^}\r\n]+\}|%(?!\s+[sdif])[-+#0 ]*\d*(?:\.\d+)?[sdif]|"
-    r"\\[nrt\\\"']|</?(?:he|she|they|else)>|\$\{[^}]+\})"
+    r"\\[nrt\\\"']|</?(?:he|she|they|it|none|else)>|\$\{[^}]+\})"
 )
 LATIN_RE = re.compile(r"[A-Za-z]")
 ALLOWED_LATIN_RE = re.compile(
@@ -36,6 +36,7 @@ PRONOUN_TAGS = {"<he>", "</he>", "<she>", "</she>", "<they>", "</they>"}
 UNREACHABLE_PRONOUN_TAGS = {
     "<it>", "</it>", "<none>", "</none>", "<else>", "</else>",
 }
+UNREACHABLE_BRANCH_RE = re.compile(r"<(it|none|else)>.*?</\1>", re.DOTALL)
 INTENTIONAL_EMPTY_KEYS = {"misc_local/empty_string"}
 INTENTIONAL_PLACEHOLDER_MISMATCHES = {
     # An entry is needed when a source token lives only inside an <it>, <none>,
@@ -108,6 +109,11 @@ def tokens(value: str) -> Counter[str]:
     return Counter(normalized)
 
 
+def reachable_source(value: str) -> str:
+    """Discard source branches that the Bulgarian pronoun sets cannot select."""
+    return UNREACHABLE_BRANCH_RE.sub("", value)
+
+
 def tokens_compatible(source: Counter[str], translation: Counter[str]) -> bool:
     """Allow technical tokens to repeat inside the three player branches."""
     if set(translation) - set(source):
@@ -115,6 +121,19 @@ def tokens_compatible(source: Counter[str], translation: Counter[str]) -> bool:
     return all(
         source_token_count <= translation.get(token, 0) <= source_token_count * 3
         for token, source_token_count in source.items()
+    )
+
+
+def source_tokens_compatible(source: str, translation: str) -> bool:
+    """Require reachable source markers; allow markers moved out of dead branches."""
+    required = tokens(reachable_source(source))
+    allowed = tokens(source)
+    actual = tokens(translation)
+    if set(actual) - set(allowed):
+        return False
+    return all(
+        required.get(token, 0) <= actual.get(token, 0) <= count * 3
+        for token, count in allowed.items()
     )
 
 
@@ -260,7 +279,11 @@ def main() -> int:
     mismatches = sorted(
         key for key in translated
         if key not in INTENTIONAL_PLACEHOLDER_MISMATCHES
-        and not tokens_compatible(tokens(source[key]), tokens(translation[key]))
+        and not source_tokens_compatible(source[key], translation[key])
+    )
+    unsupported_pronoun_tags = sorted(
+        key for key, value in translation.items()
+        if any(tag in value for tag in UNREACHABLE_PRONOUN_TAGS)
     )
     latin = latin_warnings(translated)
     semantic = semantic_candidates(translated)
@@ -305,17 +328,18 @@ def main() -> int:
         "unchanged_from_source": unchanged_from_source,
         "translated_entries_checked": len(translated),
         "placeholder_mismatches": mismatches,
+        "unsupported_pronoun_tags": unsupported_pronoun_tags,
         "latin_letter_warnings": latin,
         "semantic_review_candidates": semantic,
         "style_review_candidates": style,
         "gender_review_candidates": gender_review,
         "participle_gender_candidates": participle_review,
         "line_length_warnings": long_lines,
-        "status": "fail" if extra or mismatches or latin else "pass",
+        "status": "fail" if extra or mismatches or latin or unsupported_pronoun_tags else "pass",
     }
     console_report = dict(report)
     if not args.verbose:
-        for name in ("missing_keys", "extra_keys", "empty_translations", "unchanged_from_source", "placeholder_mismatches", "latin_letter_warnings", "semantic_review_candidates", "style_review_candidates", "gender_review_candidates", "participle_gender_candidates", "line_length_warnings"):
+        for name in ("missing_keys", "extra_keys", "empty_translations", "unchanged_from_source", "placeholder_mismatches", "unsupported_pronoun_tags", "latin_letter_warnings", "semantic_review_candidates", "style_review_candidates", "gender_review_candidates", "participle_gender_candidates", "line_length_warnings"):
             console_report[name] = {
                 "count": len(report[name]),
                 "sample": report[name][:10],

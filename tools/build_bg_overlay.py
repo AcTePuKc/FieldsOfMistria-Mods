@@ -31,6 +31,7 @@ def normalize_bulgarian_text(value: str) -> str:
     value = re.sub(r"\s+—\s+", ", ", value)
     value = re.sub(r"—\s*$", "...", value)
     value = value.replace("—", "-")
+    value = value.replace("–", "-")
     value = re.sub(r"“([^”]*)”", r"„\1“", value)
     value = re.sub(r"‘([^’]*)’", r"„\1“", value)
     return value

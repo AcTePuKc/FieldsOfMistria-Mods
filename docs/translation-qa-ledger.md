@@ -4,7 +4,254 @@ This is the working ledger for the Bulgarian localization. It records scope
 and decisions; it is not a claim that a batch is final merely because it has a
 translation or QA commit.
 
-## Current coverage
+## QA continuation — 2026-10-23
+
+The catalog is at **100% key coverage** (44,241/44,241 keys), but that is not
+the same as 100% translated: after this pass, 43,853 values differ from English
+and 388 still match (about 99.1% translated). Reviewing the fallback inventory
+showed 384 are punctuation-only reactions or placeholder-only greetings; the
+four unchanged text values are the proper name “Tsukihotaru” and the console
+brands “Nintendo”, “PlayStation”, and “Xbox”. The comparison TSV and
+`_reference/ukrainian/` are auxiliary reference material, not extra
+live-package keys.
+
+Reviewed and recorded the latest dialogue slice: Terithia's sunken-antiquities
+line, Ryis's pond-skater terminology (standardized as “водомерка” in dialogue,
+item name, and quest text), Adeline's crop-delivery response, Luc's moonlight
+bee fact, and the Friday Night at the Inn drawing-club exchange. The mint pun
+is set to “Колко освежаващо! Няма да те ментя, май сме един за друг!” These
+are contextual text edits; they have not yet had an in-game layout check.
+
+The fallback `infusions/sure_strike/description = "blank"` was an actual
+English placeholder, not one of those punctuation-only entries; replaced it
+with an ellipsis (the package normalizer converts a terminal em dash to an
+ellipsis), consistent with the Ukrainian reference's dash indicating no
+description. Treat this as a placeholder decision, not a meaning confirmed in
+game. The generated package tables were rebuilt from the work shards and the
+structural QA report is `.archive/qa-report-20261023-r3.json`: 0 missing,
+extra, or empty entries; 0 placeholder mismatches; 0 unsupported pronoun tags;
+and 0 Latin-letter warnings. The report also flags heuristic review queues
+(205 style, 83 participle/gender, and 124 line-length candidates); these are
+not confirmed errors. This is a successful structural check, not completion
+of editorial QA. No ZIP was created in this continuation.
+
+First scene-level pass under the new plan: Friday Night at the Inn, Group 2,
+Cocktails `cocktails_2`. Read all eight lines in order against the English
+source; used the official French column in the comparison table only as a
+secondary clue. Corrected the drink's Bulgarian adjective agreement in lines
+3–4 (“симпатично”, “зелено”, “свежо”) and smoothed “Oh, happy days” to “Ех,
+хубави времена...”. Kept the player's approved mint/“ментя” wordplay in line
+6. The full scene now passes the structural QA gate; it still needs an
+in-game dialogue-box check. QA report: `.archive/qa-report-20261023-r4.json`.
+
+Next scene-level pass: Drawing Club, Group 2, `drawing_2` (init plus lines
+1–9). Read the complete ten-line exchange against English and checked the
+official French column as a secondary reference. Changed “Хвана ме” to
+“Позна” for “You got me”, made the shoulder/drawing instruction idiomatic,
+smoothed March's hesitant “it's only natural”, and restored the exclamation in
+Hayden's memento line. The farm question was initially mistaken for a line to
+the player; the player clarified that March is looking at Hayden's sketchbook.
+It now reads “Рисувал си и във фермата, Хейдън?”, keeping the fixed male
+agreement because it refers to Hayden, not the player. The remaining lines
+were kept; their meaning and speaker turns fit the scene. The full package
+gate passes; visual fit is not yet checked in-game. Final QA report after the
+clarification: `.archive/qa-report-20261023-r6.json`.
+
+General QA reminder from the player: many festival, club, and group scenes are
+NPC-to-NPC conversations that the player overhears. Resolve speaker and
+addressee from the whole scene before interpreting second person, choosing
+gender agreement, or adding `he/she/they` branches; some scenes do address Ari,
+so this is a contextual check, not a blanket rule.
+
+The presence of a player-choice `prompt` may help identify direct player
+participation, but this remains a tentative heuristic: inspect its position
+and branches in the dialogue flow. A prompt's absence does not establish that
+Ari is only listening, and a prompt alone does not determine the addressee of
+every nearby line. A literal `[Ari]` callout is a stronger clue that the line
+addresses the player, though the surrounding scene still determines which
+other lines are NPC-to-NPC.
+
+Drawing Club, Group 2, `drawing_1` (init plus lines 1–7) is the first useful
+example: there is no choice prompt, but the init directly calls `[Ari]`; the
+later exchange is NPC-to-NPC, including the brotherly exchange between March
+and Hayden. Added the three Bulgarian welcome forms to the init, corrected
+Valen's comfort phrasing, and smoothed the brotherly lines without adding
+player variants to NPC dialogue. The welcome's final clause was refined from
+“У нас има какви ли не таланти” to “При нас има всякакви таланти” at the
+player's request. The full merged structural QA passes; in-game layout is
+still unchecked. Report: `.archive/qa-report-20261023-r7.json` (before this
+wording-only adjustment; the gate is rerun below when needed).
+
+## QA restart — 2026-10-17
+
+The 1.0.8 first pass now covers all **44,241 catalog keys**: 43,852 values
+differ from English and 389 remain unchanged (including technical strings and
+short utterances). Coverage is not a claim of editorial quality. The local
+`0.1.6-beta.1` ZIP predates the QA edits recorded here; rebuild it before an
+in-game check of these lines. Nothing from this QA pass is published.
+
+Local test build `0.1.6-beta.2` was packaged on 2026-10-18 from the current
+work files and placed in the game's `MODS` directory in place of `beta.1`.
+Its purpose is to inspect dialogue and button layout in-game; successful
+packaging and AIM lint do not count as a visual check. The old `beta.1` ZIP
+remains recoverable in `.archive/`.
+
+Review one scene or coherent dialogue group at a time. Read the English source
+and its neighboring branches first, then the Bulgarian result. Use official
+in-game localizations only as secondary clues for ambiguities or omissions;
+they may also be incomplete or mistaken. Ukrainian is not a routine reference
+and is consulted only for a specific unresolved question. English remains
+authoritative. Check meaning, speaker voice, approved names, `he/she/they`
+agreement, technical markers, and whether the line fits on screen. Record a
+scene as reviewed only after contextual and, where possible, in-game
+inspection.
+
+First focused pass: the unusual-tree opening with Eiland. Replaced the literal
+“стар каменен градеж” with “стари каменни останки” and tightened three adjacent
+lines. Corrected three instances of “Аделин” to “Аделайн”. Standardized
+Hayden's and Juniper's written laughs to the existing signature guide; this
+preserves their distinct vocal character. Automated checks still do not certify
+how any of these lines wrap in the actual dialogue box.
+
+Follow-up text and Caldarus's first conversation at the repaired shrine were
+checked against the 1.0.8 English source. Smoothed the rite-of-passage joke,
+his account of missing memories and Essence, and the offering instruction;
+fixed the ungrammatical “С настоящето”. Preserved all `$...$` markup and the
+two player-choice branches. These are source-context edits, not yet verified
+in-game; line wrapping and visual emphasis still need checking there.
+
+Caldarus memory wording: in
+`Cutscenes/Story Events/the_unusual_tree_pt_2/the_unusual_tree_pt_2/6`, use
+“Паметта ми и сега е замъглена”, not “умът ми”, “мислите ми”, or
+“спомените ми”. The scene is about his inability to remember, and his later
+`after_eiland_2h/2` line already says “паметта ми все още е твърде
+замъглена”. Keep this wording consistent where the English refers to his
+clouded memory, but translate specific *memories* as “спомени” when needed.
+In the joking proverb at `the_unusual_tree_pt_2/13`, keep “съдбата ти да те
+обвърже с дракон”: fate binds the player; it does not bind itself.
+
+The early `full_restore` scene with Caldarus was checked against its complete
+English dialogue and both player choices. Its returning magic now clears his
+“паметта” consistently with the shrine scene. The player's “you've been
+WATCHING me?” addresses Caldarus, so it must not use the player's
+`he/she/they` gender branches; he is male. Smoothed the dragon-sight and
+spell-granting lines without changing the spell markers. This scene still
+needs an in-game check for wrapping and emphasis.
+
+In the `post_earth_seal` scene, corrected “cared for” to “се грижили за”
+instead of implying the Dragon Priestesses only guarded the gate; Caldarus's
+uncertain recollection now says “паметта ми изневерява”. The spell name,
+technical markers, and remaining lines were left unchanged. Source-context
+review only; in-game layout remains unchecked.
+
+The parallel `post_water_seal` scene was also checked in full. Its repeated
+memory wording, spell markers, and seal instructions were retained; only the
+literal “потокът от магия, който се е получил” was smoothed. No player-choice
+gender branches occur in either of these two seal scenes. In-game layout is
+still unchecked.
+
+Deferred player-address review: Hayden's dream line
+`Cutscenes/Heart Events/Children/Dream/great_bird_1_hayden/great_bird_1_hayden/16`
+currently reads “Толкова си сладък човек!” for English “You're too cute!”.
+Revisit its tone and player-gender wording with the surrounding dream scene;
+do not treat March's “Толкова си сладък, Марч!” player prompt as the same case.
+
+## In-game notes — 2026-10-18, local beta.2
+
+Player tested with a female character, then uninstalled the mods. These are
+playtest observations, not a claim that every line below has been verified in
+context. Do not reinstall or modify the game as part of text QA.
+
+- Gender/voice: Henrietta's greeting needs player-gender agreement; Holt's
+  “поел старата ферма” is wrong for a female player. Eiland's archaeology
+  “да ги дарите” needs the `he/she/they` address form. Review March's first-week
+  warning and Reina's newcomer lines against the English and neighboring text.
+- Early town: Dell's “собствена къщичка” sounds too diminutive. In the
+  March/Ryis check-in, Landen should lead/direct projects despite having
+  retired; inspect the word order in “не затова ли...” and the reply “Работи
+  се по въпроса.” Balor's week-one supplies/business exchange needs context
+  and tense review. The Dell/Luc/Maple best-friend joke repeats `[Ari]` and
+  mishandles third-person player references; preserve the authors' joke while
+  fixing the Bulgarian.
+- Olric/Errol: the turn-in search is for a pickaxe, so “А, ето я!”, not “ето
+  ни”. Remove the repeated “преди” in Olric's miner line, check the town
+  blacksmith sentence, the stronger-pickaxe instruction, and March's brusque
+  interruption. Translate Errol's former *Mine Foreman* consistently (existing
+  lines use “бригадир”, not “надзирател”). Review Errol's museum/town-rank
+  priorities and “Някои неща е по-добре да ги оставим на мира.”
+- Items/UI: keep the deliberate player-facing name “Фураж” for `grass_seed`,
+  despite the English source key/name. Its description should use natural
+  Bulgarian (“основна храна”, not “основен фураж”). Try the full “Обобщение” in `misc_local/summary`;
+  consider “Лягаш ли си?” for `misc_local/go_to_sleep` while preserving the
+  short action button “Спи”. Verify both in-game. At the carpentry/workshop
+  interface, the previously problematic buttons now resize with text in 1.0.8;
+  no developer report is needed for that resolved issue.
+
+Working-file disposition of this playtest pass: corrected Henrietta's and
+Holt's gender-dependent lines; all three archaeology donation variants;
+Dell's cottage; the March/Ryis check-in; Olric's pickaxe, former-miner and
+Errol lines; Errol's former title (“бригадир”), priorities, and warning about
+the Mines; Balor's week-one trade exchange; the Dell/Luc/Maple best-friend
+joke; and the description of the item deliberately named “Фураж” (`grass_seed`).
+Do not rename it literally as “Семена от трева”; `Grass Starter` remains a
+separate planting item. Reina's early newcomer lines were checked and left
+unchanged. The sleep prompt is now “Лягаш ли си?”; the action button remains
+"Спи". `misc_local/summary` was trialed as “Обобщение” in a local build; the
+player found the expanded button too cramped and requested a return to
+“Обобщ.”. The sleep prompt and the
+children's scene still need an in-game check. March's warning was smoothed
+without changing his dismissive meaning. Olric's apology keeps the English
+“He doesn't mean it” rather than inventing a different explanation for March.
+
+The first `beta.2` ZIP predated this pass; it was replaced for local playtesting
+after the corrections above. Do not treat older `beta.2` screenshots as a
+visual test of newer wording.
+
+## In-game notes — 2026-10-18, bridge and UI follow-up
+
+- Rewrote Adeline's bridge-repair letter as a group planning the repair and
+  inviting the player to meet at the bridge. Its arrival sentence now has
+  `he/she/they` agreement; avoid hard-coding “срещнал” for the player.
+- Simplified the `Your Mail` heading to “Поща”. Completed Caldarus's two
+  truncated Essence lines (“ще намериш/намерите поне малко”).
+- Acorn description is now “Плод на дъба”; retained “Ново отключване!” as a
+  short, context-independent UI label. Furniture/pickaxe tutorial copies now
+  say “С внимателен удар...” rather than a nominalized phrase.
+- The inn's dynamic soup sentence now says “Днес сервират...” and the source
+  soup kind is “супа минестроне”. The old Bulgarian value was correctly spelled
+  “минестроне”; the reported on-screen “минестроене” may be a visual/font issue
+  and needs a fresh in-game check.
+- Three clothing names now use “Приключенски ...”. In the bridge cutscene,
+  corrected only Ryis's own “готов”, plus Balor's miracle/wagon sentences and
+  the stone-and-timber price wording. Stone/wood are materials here; changing
+  them to plural rocks/trees would change the meaning.
+- Elsie's Frederick/tights joke now reads naturally while retaining the joke.
+  The `Summary` button was restored to “Обобщ.” after the player saw that the
+  expanded button made “Обобщение” cramped. Do not pad with leading/trailing
+  spaces without a deliberate UI test.
+- Rebuilt the generated localization tables and the local `0.1.6-beta.2` test
+  ZIP after this pass, then checked the ZIP's letter, UI, item, and dialogue
+  values before placing it in `MODS`. The game installation itself was not run.
+
+## In-game notes — 2026-10-19, opening and NPC dialogue
+
+- Day-zero prompts now address Adeline with `ѝ`, and the roughing-it response
+  has all three forms while conveying “managing without comforts”.
+- Maple's Capital question now uses `ходил/ходила/ходили ли си/сте`. Dell's
+  ghost reply is “И от чудовища!”. The old-farm greeting stays future-facing:
+  its English source asks who is moving in, before the player settles there.
+- Holt's line keeps a cow pun (“Муу-же би ти?”) while matching the move-in
+  question. Terithia's greeting now branches `кой/коя/кои` by player form.
+  Landen's introduction says Lady Adeline “ни разказа”, as a completed report.
+- Replaced the literal well pun with “Е, я виж ти... кладенец!” and rewrote
+  Henrietta's chicken joke with the neutral pet name “пиленце”.
+- Standardized 62 work-file references to the inn as `Ханът „Спящият дракон“`
+  / `хана „Спящият дракон“`, according to sentence grammar.
+- The reported `6 d` has no matching literal in the Bulgarian work or generated
+  translation tables. Catalog crop descriptions describe repeat harvests every
+  3 days; exact plant/screenshot is needed to identify the separate UI value.
+
+## Historical coverage checkpoint (superseded)
 
 Against the 1.0.8 catalog of **44,241 keys**, with **15,406** translated
 (**34.8 %**) and 28,835 English fallbacks. The figure moves with every batch
@@ -365,3 +612,89 @@ practice.
   universal response numbering scheme. Use this even/odd pattern only for
   this verified block. The `_n` and `_eog` suffixes identify alternate
   authored state branches; they are not prompt numbers.
+- **Reviewed — Drawing Club, Group 2, `drawing_3`:** checked the complete
+  exchange. The opening addresses `[Ari]`; March's drawing feedback addresses
+  Hayden; the later comments and Hayden's reply are directed among the club
+  members, not automatically at the player. Updated the drawing compliment,
+  advice, character-growth joke, and plural group address accordingly. The
+  game's English source and French comparison were used; French served only
+  as a secondary clue. Structural/package gate passes; visual in-game check is
+  still pending.
+- **Reviewed — Drawing Club, Group 2, `drawing_4`:** corrected the `traps`
+  pun to refer to Olric's trapezius muscles, not animal traps; localized the
+  chicken's wing joke and cluck; and rewrote the lines about Hayden's sketches
+  and overthinking to preserve their sense. Hayden's group-directed thanks
+  remain plural, while his closing `[Ari]` question is naturally gender-neutral.
+  English source and French comparison consulted, with French secondary only.
+  Structural/package gate passes; visual in-game check is pending.
+- **Reviewed — Inn Keepers, Group 2:** corrected `thick as thieves` from the
+  misleading comparison “като две капки вода” to “май са неразделни”; added
+  the polite/plural `they` form to Josephine's direct question to the player.
+  Smoothed Maple's `shush` line to “да пазя тишина”. The other two lines were
+  retained after checking them against the English source. Structural/package
+  gate passes; visual in-game check is pending.
+- **Reviewed — Balor's Gate, Group 2 (`balors_gate_1`–`balors_gate_4`):**
+  smoothed the role-play introductions and the joke explaining the Dragonhawk
+  name; corrected Brightclaw's direct line to her mother from plural to
+  singular; changed “елфийка” to “елфка”; named the fanciful class “Рицар
+  Дракон-Еднорог”; fixed the mother's feminine Warlock title; and clarified the
+  Dragonhawk's reaction, Lord Blood's awkward fall/conversation, and the
+  request to say the line in Lord Blood's voice. The rest of the four linked
+  scenes was checked against English and retained. Package/token gate passes;
+  visual in-game check is pending.
+- **Reviewed — Board Games, Group 3 (`board_games_1`–`board_games_4`):**
+  corrected the jester's cap, Eiland's elliptical “But I have” reply, and the
+  descriptions of the reformed thieves' guild and their retaliation; smoothed
+  the game's “riveting”/“storied history” lines; and repaired the tea and
+  river-washed artifact exchange. The other lines were checked in sequence
+  and retained. Package/token gate passes; visual in-game check is pending.
+- **Reviewed — Balcony, Group 2, `balcony_2`:** changed the “best frog” phrasing
+  to make clear they are imagining people as frogs; smoothed the animal and
+  simple-life descriptions; and added plural-address variants where Ari is
+  directly addressed. In Errol's follow-up, corrected the pointing detail and
+  added the missing player-address variants. The joke about Errol's legs is
+  addressed to the assembled group, so it remains plural. English source and
+  French comparison consulted, with French secondary only. Structural/package
+  gate passes; visual in-game check is pending.
+- **Reviewed — Balcony, Group 2, `balcony_3`:** followed the two response
+  branches: the children are already half-pirates; Elsie is the adventurous
+  siren. Corrected Nora and Dell to feminine pirate roles, clarified the
+  tricorn-hat and sea-captain lines, and added plural-address variants for
+  direct questions to `[Ari]`. English source and French comparison consulted,
+  with French secondary only. Structural/package gate passes; visual in-game
+  check is pending.
+- **Reviewed — Balcony, Group 2, `balcony_4`:** corrected the inn's “full
+  house,” naturalized Terithia's request to play along, and replaced the
+  literal “wardrobe” with the intended sorcerer outfit. The Celine follow-up
+  now makes clear Juniper was unusually happy about the refusal; Hayden's
+  assistant gender and Celine's feminine pirate/sorcerer references were
+  checked. Added `[Ari]` plural-address variants where directly addressed.
+  English source and French comparison consulted, with French secondary only.
+  Structural/package gate passes; visual in-game check is pending.
+- **Reviewed — Balcony, Group 2, `balcony_1`:** corrected the opening to
+  address Juniper and `[Ari]` together; removed an unsupported feminine
+  first-person ending; added the polite/plural `they` variants to explicit
+  player-address lines; and clarified Reina's cooking and Hayden's farming.
+  Reina's follow-up says only that they asked about recipes for an island; the
+  separate Hayden follow-up specifies a deserted island. No line establishes
+  that Reina knows which island, so her wording remains indefinite (`някакъв
+  остров`).
+  English source and French comparison consulted, with French secondary only.
+  Structural/package gate passes; visual in-game check is pending.
+# 1.0.9 migration QA
+
+Compared the 1.0.9 official localization key sets with the 1.0.8 catalog.
+Added and reviewed 163 keys in `bul_109_additions.meta.toml`, including
+technical placeholders. Corrected the touchscreen label after comparing
+`fiddle/misc_local.toml`, and checked the generated package against the work
+files. The structural gate passes with 44,404 keys and no missing keys,
+placeholder mismatches or unsupported pronoun tags.
+
+The available legacy archive is a backup, not a verified pristine 1.0.8
+snapshot. Comparison of shared fiddle and conversation TOML resources found
+changes in misc labels and tutorial metadata. The tutorial English text
+comparison found no changed titles or step text. This does not establish
+that all GML or mist-script strings are unchanged. Those and in-game visual
+checks remain open. The 405 values identical to source include punctuation,
+tokens, names and technical placeholders; the unchanged-value count is not
+a translation completion percentage.

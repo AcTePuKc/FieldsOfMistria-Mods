@@ -8,7 +8,7 @@ on:
         description: The single mod to publish
         required: true
         type: choice
-        options: [font-choices, journal-wider, vortex-support]
+        options: [bulgarian-localization, font-choices, journal-wider, vortex-support]
       version:
         description: Exact MAJOR.MINOR.PATCH version, for example 0.1.0
         required: true
@@ -31,6 +31,8 @@ jobs:
     env:
       REPOSITORY: AcTePuKc/FieldsOfMistria-Mods
       NEXUS_API_KEY: ${{ secrets.NEXUS_API_KEY }}
+      NEXUS_MOD_ID: ${{ secrets.NEXUS_MOD_ID }}
+      NEXUS_FILE_ID: ${{ secrets.NEXUS_FILE_ID }}
       NEXUS_FONT_CHOICES_MOD_ID: ${{ secrets.NEXUS_FONT_CHOICES_MOD_ID }}
       NEXUS_FONT_CHOICES_FILE_ID: ${{ secrets.NEXUS_FONT_CHOICES_FILE_ID }}
       NEXUS_JOURNAL_MOD_ID: ${{ secrets.NEXUS_JOURNAL_MOD_ID }}
@@ -52,6 +54,12 @@ jobs:
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must use MAJOR.MINOR.PATCH format." }
 
           switch ("${{ inputs.target }}") {
+            "bulgarian-localization" {
+              $assetName = "FieldsOfMistriaBulgarian-$version.zip"; $manifestId = "bulgarian_localization_act"
+              $releaseRoot = "release/bulgarian-localization"; $displayName = "Bulgarian Localization $version"
+              $modPageId = $env:NEXUS_MOD_ID; $fileId = $env:NEXUS_FILE_ID
+              $nexusGameDomain = "fieldsofmistria"; $packageKind = "mod"
+            }
             "font-choices" {
               $assetName = "FontChoices-$version.zip"; $manifestId = "font_choices_act"
               $releaseRoot = "release/font-choices"; $displayName = "Font Choices $version"

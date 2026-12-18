@@ -3,7 +3,7 @@ id = "fom-bg-work-dialogue-bank-errol-01"
 asset_kind = "L10nTarget"
 
 [asset_properties]
-"Conversations/Bank/Errol/Banked Lines/Brunch/brunch/init" = "Няма по-добро място за късна закуска от Хана на Спящия дракон. Уф... преядох."
+"Conversations/Bank/Errol/Banked Lines/Brunch/brunch/init" = "Няма по-добро място за късна закуска от хана „Спящият дракон“. Уф... преядох."
 "Conversations/Bank/Errol/Banked Lines/basement/basement_1/init" = "Привет!"
 "Conversations/Bank/Errol/Banked Lines/bathhouse/bathhouse/init" = "Няма нищо по-хубаво от гореща баня през зимата."
 "Conversations/Bank/Errol/Banked Lines/bathhouse/bathhouse_2/1" = "Банята определено е за предпочитане, благодаря!"

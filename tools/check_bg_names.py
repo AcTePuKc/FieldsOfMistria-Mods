@@ -50,6 +50,7 @@ NAMES: dict[str, tuple[str, ...]] = {
 # deviation here is a defect rather than a style choice.
 SIGNATURES: dict[str, str] = {
     "Gya ha ha!": "Га-ха-ха!",
+    "Gya ha ha ha!": "Га-ха-ха-ха!",
     "GYA HA HA!": "ГА-ХА-ХА!",
     "Gya ha ha!!": "Га-ха-ха!!",
     "Kya ha ha!": "Кя-ха-ха!",

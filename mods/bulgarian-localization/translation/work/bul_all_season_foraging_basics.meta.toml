@@ -4,7 +4,7 @@ asset_kind = "Translation"
 
 [asset_properties]
 "items/other/crops_and_forage/acorn/name" = "Жълъд"
-"items/other/crops_and_forage/acorn/description" = "Ядката на дъбово дърво. Използва се в рецепти за готвене и изработка."
+"items/other/crops_and_forage/acorn/description" = "Плод на дъба. Използва се в рецепти за готвене и изработка."
 "items/other/crops_and_forage/bell_berry/name" = "Камбанкова ягода"
 "items/other/crops_and_forage/bell_berry/description" = "Дива ягода, която се намира през всички сезони. Тези сладки плодове с необичайна форма се срещат само в Мистрия. Понякога се използват в готвенето."
 "items/other/crops_and_forage/pinecone/name" = "Шишарка"

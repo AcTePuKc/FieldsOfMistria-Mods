@@ -478,7 +478,7 @@ def validate_values(entry: dict, source: dict[str, str],
             problems.append(f"{key}: unchanged from English source")
             continue
         if (key not in qa.INTENTIONAL_PLACEHOLDER_MISMATCHES
-                and not qa.tokens_compatible(qa.tokens(source[key]), qa.tokens(value))):
+                and not qa.source_tokens_compatible(source[key], value)):
             problems.append(
                 f"{key}: token mismatch {dict(qa.tokens(source[key]))} -> {dict(qa.tokens(value))}")
             continue
@@ -606,6 +606,7 @@ def cmd_gate(args: argparse.Namespace) -> int:
     data = json.loads(report.read_text(encoding="utf-8"))
     print("QA status:", data["status"])
     for name in ("missing_keys", "extra_keys", "empty_translations", "placeholder_mismatches",
+                 "unsupported_pronoun_tags",
                  "latin_letter_warnings", "semantic_review_candidates", "style_review_candidates",
                  "gender_review_candidates", "participle_gender_candidates",
                  "line_length_warnings"):

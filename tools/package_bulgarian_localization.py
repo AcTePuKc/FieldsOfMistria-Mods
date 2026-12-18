@@ -44,10 +44,15 @@ def catalog_report(root: Path) -> tuple[int, int, int]:
 
 def check_catalog(root: Path) -> tuple[int, int]:
     count, translated, expected = catalog_report(root)
+    # The historical batch plan describes 1.0.8. The 1.0.9 migration adds
+    # 163 keys to that frozen catalog.
+    manifest = tomllib.loads((root / "manifest.toml").read_text(encoding="utf-8-sig"))
+    if "1.0.9" in manifest.get("description", "") and expected == 44241:
+        expected += 163
     if expected and count != expected:
         raise SystemExit(
             f"Refusing to package {root}:\n"
-            f"  its source catalog has {count} keys but the 1.0.8 plan has {expected}.\n"
+            f"  its source catalog has {count} keys but the expected count is {expected}.\n"
             f"  This usually means the release root is wrong. Pass "
             f"'mods/bulgarian-localization/package', not the mod directory, and regenerate "
             f"the tables with tools/rebuild_bg_package.py first."

@@ -1,0 +1,7 @@
+Bulgarian Localization 0.1.6
+Updated for Fields of Mistria 1.0.9.
+Completed the Bulgarian translation of dialogue, menus, item descriptions and other game text.
+Added Bulgarian tutorial-card artwork where the original cards contain baked English text.
+Improved Bulgarian wording, character agreement and three-way player pronoun handling.
+Localized the crafting MAX icon and growth-time suffixes.
+Updated compatibility with existing saves and the game UI.

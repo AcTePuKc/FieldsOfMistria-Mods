@@ -103,9 +103,11 @@ the `temp-translation` branch so they are available when the branch is later
 published. The `.archive` outputs are disposable local reports and are not
 uploaded.
 
-The Russian, French, and Spanish translations are secondary references only.
-They must not replace the English source when meaning, placeholders, or tone
-are ambiguous.
+Official translations available in the game may be used as secondary clues
+when a line's meaning or context is ambiguous, but they may be incomplete or
+wrong and must not override the English source. External community mods (for
+example, Ukrainian) are not routine references; consult them only for a
+specific unresolved question and record that use separately.
 
 Generated source keys, QA reports, extracted assets, archives, and translated
 game data are ignored by Git. This directory contains translator-owned work

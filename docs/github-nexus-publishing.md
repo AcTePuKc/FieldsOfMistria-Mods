@@ -17,6 +17,7 @@ GitHub release was published.
 
 | Target | Required archive name | Package check | Release text directory |
 | --- | --- | --- | --- |
+| `bulgarian-localization` | `FieldsOfMistriaBulgarian-<version>.zip` | `bulgarian_localization_act` manifest | `release/bulgarian-localization/` |
 | `font-choices` | `FontChoices-<version>.zip` | `font_choices_act` manifest | `release/font-choices/` |
 | `journal-wider` | `JournalWider-<version>.zip` | `wide_journal_act` manifest | `release/journal-wider/` |
 | `vortex-support` | `AIM-Vortex-Support-<version>.zip` | root `index.js`, `info.json`, `gameart.png` | `release/vortex-support/` |
@@ -33,6 +34,8 @@ replace another mod's page text.
 
 Configure these as GitHub repository secrets, never in source files:
 
+- `NEXUS_MOD_ID`: Bulgarian Localization page ID.
+- `NEXUS_FILE_ID`: Bulgarian Localization existing main-file Group ID.
 - `NEXUS_API_KEY`: shared Nexus API key.
 - `NEXUS_FONT_CHOICES_MOD_ID`: Font Choices page ID (`1448`).
 - `NEXUS_FONT_CHOICES_FILE_ID`: Font Choices main-file Group ID.
